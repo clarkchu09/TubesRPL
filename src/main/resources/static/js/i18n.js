@@ -95,6 +95,13 @@ const englishTranslations = {
   "Jaringan Komputer": "Computer Networks",
   "Kecerdasan Buatan": "Artificial Intelligence",
   "Interaksi Manusia Komputer": "Human-Computer Interaction",
+  "Program Studi Sarjana Informatika (2024)": "Bachelor of Informatics Program (2024)",
+  "Analisis instan komputasi irisan slot waktu luang antara anggota kelompok terpilih dan dosen pengampu.":
+    "Instant computation of overlapping free time slots between the selected group members and the course lecturer.",
+  "Mata Kuliah": "Course",
+  Pilih: "Select",
+  "Gagal membaca file. Pastikan formatnya .xlsx, .xls, atau .csv.":
+    "Failed to read the file. Make sure the format is .xlsx, .xls, or .csv.",
 };
 
 function translate(value) {
@@ -110,13 +117,61 @@ function translate(value) {
   return value;
 }
 
+// Teks yang dipecah <br> (mis. "Pengelolaan<br>Data") menjadi beberapa text node, sehingga
+// pencarian per-node di kamus gagal ("Pengelolaan" tidak ada, "Data" malah jadi "records").
+// Fungsi ini menggabungkan node-node itu (dipisah spasi), mencari terjemahannya sebagai SATU kalimat,
+// lalu membagi hasilnya kembali ke jumlah baris yang sama supaya tata letak dua baris tetap terjaga.
+function splitIntoLines(text, count) {
+  const words = text.split(" ");
+  if (count <= 1 || words.length <= 1) return [text];
+  if (count === 2) {
+    let best = 1;
+    let bestMax = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const max = Math.max(words.slice(0, i).join(" ").length, words.slice(i).join(" ").length);
+      if (max < bestMax) {
+        bestMax = max;
+        best = i;
+      }
+    }
+    return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
+  }
+  const per = Math.ceil(words.length / count);
+  return Array.from({ length: count }, (_, i) => words.slice(i * per, (i + 1) * per).join(" "));
+}
+
+function translateLineBrokenGroups(root, done) {
+  const parents = new Set([...root.querySelectorAll("br")].map((br) => br.parentNode));
+  for (const parent of parents) {
+    const nodes = [...parent.childNodes];
+    if (!nodes.every((n) => n.nodeType === 3 || n.nodeName === "BR")) continue; // hanya teks + <br>
+    const lines = nodes.filter((n) => n.nodeType === 3 && n.nodeValue.trim());
+    if (lines.length < 2) continue;
+    const joined = lines.map((n) => n.nodeValue.trim()).join(" ");
+    const translated = translate(joined);
+    if (translated === joined) continue;
+    const parts = splitIntoLines(translated, lines.length);
+    lines.forEach((n, i) => {
+      n.nodeValue = parts[i] ?? "";
+      done.add(n); // jangan diterjemahkan lagi per-node (mis. "Data" -> "records")
+    });
+  }
+}
+
 export function translateVisibleDocument(language, root = document.body) {
   document.documentElement.lang = language === "en" ? "en" : "id";
   if (language === "id") return;
 
+  const done = new WeakSet();
+  translateLineBrokenGroups(root, done);
+
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let node = walker.nextNode();
   while (node) {
+    if (done.has(node)) {
+      node = walker.nextNode();
+      continue;
+    }
     const text = node.nodeValue ?? "";
     const trimmed = text.trim();
     const translated = translate(trimmed);

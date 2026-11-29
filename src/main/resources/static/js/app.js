@@ -15,6 +15,8 @@ import { routes as dosenJadwalRoutes } from "./pages/dosen-jadwal.js";
 import { clickActions as mahasiswaClick, changeHandlers as mahasiswaChange } from "./actions/mahasiswa.js";
 import { routes as dosenKelompokRoutes } from "./pages/dosen-kelompok.js";
 import { clickActions as dosenKelompokClick, changeHandlers as dosenKelompokChange } from "./actions/dosen-kelompok.js";
+import { routes as adminRoutes } from "./pages/admin.js";
+import { clickActions as adminClick, changeHandlers as adminChange } from "./actions/admin.js";
 
 import {
   clickActions as dosenJadwalClick,
@@ -26,15 +28,15 @@ import {
 // Tabel route: alamat URL -> fungsi yang menghasilkan HTML halaman.
 // Sementara KOSONG, jadi semua alamat menampilkan halaman login.
 // [TAHAP AKHIR] diganti dengan:  import { routes } from "./routes.js";
-const routes = { ...mahasiswaRoutes, ...dosenJadwalRoutes, ...dosenKelompokRoutes };
+const routes = { ...mahasiswaRoutes, ...dosenJadwalRoutes, ...dosenKelompokRoutes, ...adminRoutes };
 
 // Kumpulan aksi untuk elemen ber-atribut data-action="..."
 // [TAHAP AKHIR] ditambah aksi dari modul Jamie, Roy, Clark, dan Alfon.
-const actions = { ...bahasaClick, ...mahasiswaClick, ...dosenJadwalClick, ...dosenKelompokClick };
+const actions = { ...bahasaClick, ...mahasiswaClick, ...dosenJadwalClick, ...dosenKelompokClick, ...adminClick };
 
 // Kumpulan handler untuk elemen ber-atribut data-change="..."
 // [TAHAP AKHIR] diisi handler dari modul lain.
-const changeHandlers = { ...mahasiswaChange, ...dosenJadwalChange, ...dosenKelompokChange };
+const changeHandlers = { ...mahasiswaChange, ...dosenJadwalChange, ...dosenKelompokChange, ...adminChange };
 
 const app = document.getElementById("app");
 
