@@ -1,0 +1,126 @@
+/* =====================================================================
+   CSS: Halaman Admin (pengelolaan data + jadwal, panel upload)
+   Pemilik: Alfon. Dimuat SETELAH style.css / dashboard-shared.css
+   Catatan: aturan .admin-header nav dipindah ke dashboard-shared.css supaya urutan cascade
+   terhadap aturan responsif header sama seperti style.css asli.
+   ===================================================================== */
+
+.admin-header nav {
+  gap: 24px;
+}
+
+.admin-content > h1 {
+  color: #414751;
+  font-family: "Lexend", sans-serif;
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.admin-content {
+  padding: 34px 46px 52px;
+}
+
+.upload-section {
+  margin-top: 28px;
+}
+
+.upload-section h2 {
+  margin-bottom: 18px;
+  color: #6b7280;
+  font-family: "Lexend", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.upload-dropzone {
+  display: flex;
+  min-height: 190px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border: 15px solid #e5eeff;
+  border-radius: 15px;
+  outline: 3px dashed #828282;
+  outline-offset: -28px;
+  background: #e5eeff;
+  color: #6b7280;
+  cursor: pointer;
+  font-family: "Lexend", sans-serif; font-weight: 700;
+}
+
+.upload-dropzone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.upload-dropzone img {
+  width: 52px;
+  height: 66px;
+}
+
+.upload-dropzone strong {
+  margin-top: -4px;
+  font-size: 15px;
+}
+
+.upload-dropzone span {
+  margin-top: 5px;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.upload-section > button {
+  display: block;
+  width: 235px;
+  min-height: 58px;
+  margin: 21px 0 0 auto;
+  border: 0;
+  border-radius: 15px;
+  background: #0d6e6e;
+  color: #fff;
+  cursor: pointer;
+  font-family: "Lexend", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.upload-section > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Header admin di layar <= 860px: pakai jarak 8px seperti aturan responsif header di
+   dashboard-shared.css. Di style.css asli urutannya sudah begitu; setelah dipecah per file
+   aturan ini perlu ditulis ulang karena admin.css dimuat belakangan. */
+@media (max-width: 860px) {
+  .admin-header nav {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-content > h1 {
+    font-size: 40px;
+  }
+
+  .admin-content {
+    padding: 28px 16px 40px;
+  }
+
+  .upload-dropzone {
+    min-height: 180px;
+    border-width: 10px;
+    outline-offset: -20px;
+    padding: 30px;
+    text-align: center;
+  }
+
+  .upload-section > button {
+    width: 100%;
+  }
+}
