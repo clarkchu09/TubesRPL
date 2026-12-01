@@ -1,42 +1,20 @@
 // =====================================================================
-// ENTRY POINT (VERSI AWAL / tahap 1): router sederhana + penanganan event
-// Pemilik: Bryan
-// Baru halaman LOGIN yang aktif. Halaman lain ditambahkan oleh Jamie, Roy,
-// Clark, dan Alfon; penyambungannya dikerjakan di tahap akhir
-// (versi lengkap: tahap-akhir/.../js/app.js).
+// ENTRY POINT (VERSI AKHIR / tahap 6): semua halaman tersambung
+// Pemilik: Bryan. Gantikan app.js versi awal setelah semua paket masuk.
 // =====================================================================
 import { state } from "./data.js";
 import { translateVisibleDocument } from "./i18n.js";
 import { ctx } from "./pages/shared.js";
 import { loginPage } from "./pages/login.js";
-import { clickActions as bahasaClick } from "./actions/bahasa.js";
-import { routes as mahasiswaRoutes } from "./pages/mahasiswa.js";
-import { routes as dosenJadwalRoutes } from "./pages/dosen-jadwal.js";
-import { clickActions as mahasiswaClick, changeHandlers as mahasiswaChange } from "./actions/mahasiswa.js";
-import { routes as dosenKelompokRoutes } from "./pages/dosen-kelompok.js";
-import { clickActions as dosenKelompokClick, changeHandlers as dosenKelompokChange } from "./actions/dosen-kelompok.js";
-import { routes as adminRoutes } from "./pages/admin.js";
-import { clickActions as adminClick, changeHandlers as adminChange } from "./actions/admin.js";
+import { routes } from "./routes.js";                       // Alfon: gabungan route semua halaman
+import { clickActions as bahasaClick } from "./actions/bahasa.js";                                   // Alfon
+import { clickActions as mhsClick, changeHandlers as mhsChange } from "./actions/mahasiswa.js";       // Jamie
+import { clickActions as dosenClick, changeHandlers as dosenChange } from "./actions/dosen-kelompok.js"; // Roy
+import { clickActions as jadwalClick, changeHandlers as jadwalChange, updateScheduleField } from "./actions/dosen-jadwal.js"; // Clark
+import { clickActions as adminClick, changeHandlers as adminChange } from "./actions/admin.js";       // Alfon
 
-import {
-  clickActions as dosenJadwalClick,
-  changeHandlers as dosenJadwalChange,
-  updateScheduleField,
-} from "./actions/dosen-jadwal.js";
-
-
-// Tabel route: alamat URL -> fungsi yang menghasilkan HTML halaman.
-// Sementara KOSONG, jadi semua alamat menampilkan halaman login.
-// [TAHAP AKHIR] diganti dengan:  import { routes } from "./routes.js";
-const routes = { ...mahasiswaRoutes, ...dosenJadwalRoutes, ...dosenKelompokRoutes, ...adminRoutes };
-
-// Kumpulan aksi untuk elemen ber-atribut data-action="..."
-// [TAHAP AKHIR] ditambah aksi dari modul Jamie, Roy, Clark, dan Alfon.
-const actions = { ...bahasaClick, ...mahasiswaClick, ...dosenJadwalClick, ...dosenKelompokClick, ...adminClick };
-
-// Kumpulan handler untuk elemen ber-atribut data-change="..."
-// [TAHAP AKHIR] diisi handler dari modul lain.
-const changeHandlers = { ...mahasiswaChange, ...dosenJadwalChange, ...dosenKelompokChange, ...adminChange };
+const actions = { ...bahasaClick, ...mhsClick, ...dosenClick, ...jadwalClick, ...adminClick };
+const changeHandlers = { ...mhsChange, ...dosenChange, ...jadwalChange, ...adminChange };
 
 const app = document.getElementById("app");
 
@@ -75,20 +53,24 @@ document.addEventListener("click", (event) => {
   if (el && el.tagName !== "INPUT" && actions[el.dataset.action]) actions[el.dataset.action](el, event);
 });
 
-// ---------- aksi change ----------
+// klik pada input tanggal membuka date picker (seperti versi React)
+document.addEventListener("click", (event) => {
+  const el = event.target;
+  if (el.matches?.('input[data-action="show-picker"]')) actions["show-picker"](el);
+});
+
+// ---------- aksi change / input ----------
 document.addEventListener("change", (event) => {
   const el = event.target;
+  if (el.dataset?.field) return updateScheduleField(el);
   const handler = changeHandlers[el.dataset?.change];
   if (handler) handler(el);
 });
 
-// ---------- input form penjadwalan (elemen ber-atribut data-field) ----------
-for (const type of ["input", "change"]) {
-  document.addEventListener(type, (event) => {
-    const el = event.target;
-    if (el.dataset?.field) updateScheduleField(el);
-  });
-}
+document.addEventListener("input", (event) => {
+  const el = event.target;
+  if (el.dataset?.field && el.tagName === "INPUT") updateScheduleField(el);
+});
 
 // ---------- submit login ----------
 document.addEventListener("submit", (event) => {
