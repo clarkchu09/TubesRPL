@@ -20,16 +20,16 @@ export const clickActions = {
     ctx.rerender();
   },
   "page-prev"() {
-    ctx.local.page = Math.max(1, ctx.local.page - 1);
-    ctx.rerender();
+    ctx.local.page = Math.max(1, (ctx.data.page ?? 1) - 1);
+    ctx.reload();
   },
   "page-next"() {
-    ctx.local.page = ctx.local.page + 1;
-    ctx.rerender();
+    ctx.local.page = (ctx.data.page ?? 1) + 1;
+    ctx.reload();
   },
   "page-go"(el) {
     ctx.local.page = Number(el.dataset.page);
-    ctx.rerender();
+    ctx.reload();
   },
 };
 

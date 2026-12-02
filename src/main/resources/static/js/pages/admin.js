@@ -3,7 +3,7 @@
 // Pemilik: Alfon
 // Route: /admin/data  dan  /admin/jadwal
 // =====================================================================
-import { ctx, esc, isEn, languageToggle, navButton } from "./shared.js";
+import { ctx, esc, isEn, languageToggle, navButton, logoutButton } from "./shared.js";
 
 function adminHeader(active) {
   const prefix = `/assets/features/admin_${active}`;
@@ -14,6 +14,7 @@ function adminHeader(active) {
       ${languageToggle(`${prefix}/e1c1f.svg`)}
       ${navButton(active === "data", "Pengelolaan<br>Data", "/admin/data")}
       ${navButton(active === "schedule", "Pengelolaan<br>Jadwal", "/admin/jadwal")}
+      ${logoutButton()}
     </nav>
   </header>`;
 }

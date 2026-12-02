@@ -3,8 +3,8 @@
 // Route: /dashboard/mahasiswa, /jadwal/mahasiswa, /tugas-besar/mahasiswa, /tugas-besar/edit
 // =====================================================================
 import { state } from "../data.js";
-import { schedules, semesterCourses, taskOptions, groupMembers, availableStudents } from "../data/mahasiswa.js";
-import { ctx, esc, option, pad2, languageToggle, navButton } from "./shared.js";
+import { semesterCourses, taskOptions, groupMembers, availableStudents } from "../data/mahasiswa.js";
+import { ctx, esc, option, pad2, languageToggle, navButton, logoutButton, formatTanggal, formatWaktu, initials } from "./shared.js";
 
 export function studentHeader(active, assetSet = "dashboard") {
   const prefix = assetSet === "dashboard" ? "/assets/dashboard" : `/assets/features/${assetSet}`;
@@ -18,6 +18,7 @@ export function studentHeader(active, assetSet = "dashboard") {
       ${navButton(active === "dashboard", "Dashboard<br>Mahasiswa", "/dashboard/mahasiswa")}
       ${navButton(active === "schedule", "Isi Jadwal<br>Mahasiswa", "/jadwal/mahasiswa")}
       ${navButton(active === "tasks", "Isi<br>Tugas Besar", "/tugas-besar/mahasiswa")}
+      ${logoutButton()}
     </nav>
   </header>`;
 }
@@ -54,22 +55,35 @@ function scheduleCard(s) {
 }
 
 export function studentDashboard() {
+  const d = ctx.data;
+  const jadwal = (d.jadwal ?? []).map((s) => ({
+    group: `Kelompok ${pad2(s.kelompok)}`,
+    course: `${s.kodeMk} • ${s.namaMk}`,
+    title: s.judul,
+    date: formatTanggal(s.tanggal),
+    time: formatWaktu(s.jamMulai, s.jamSelesai, s.durasiMenit),
+    room: s.ruangan,
+    lecturer: s.namaDosen,
+    members: s.anggota,
+  }));
   return `
   <main class="dashboard-page">
     ${studentHeader("dashboard")}
     <div class="dashboard-content">
       <section class="profile-banner" aria-label="Profil mahasiswa">
         <div class="profile-glow" aria-hidden="true"></div>
-        <div class="avatar">BA</div>
+        <div class="avatar">${esc(initials(d.nama))}</div>
         <div class="profile-copy">
-          <h1>Bibii Andiani</h1>
-          <p>NPM: <strong>6182101088</strong></p>
+          <h1>${esc(d.nama ?? "")}</h1>
+          <p>NPM: <strong>${esc(d.npm ?? "")}</strong></p>
           <p>Universitas Katolik Parahyangan</p>
         </div>
       </section>
       <section class="schedule-section" aria-labelledby="schedule-title">
         <h2 id="schedule-title"><img alt="" src="/assets/dashboard/f88ab.svg">Jadwal Presentasi Hari Ini &amp; Mendatang</h2>
-        <div class="schedule-list">${schedules.map(scheduleCard).join("")}</div>
+        <div class="schedule-list">
+          ${jadwal.length ? jadwal.map(scheduleCard).join("") : "<p>Belum ada jadwal presentasi.</p>"}
+        </div>
       </section>
     </div>
   </main>`;

@@ -1,24 +1,31 @@
-import { lecturerRows, lecturerStudents } from "../data/dosen-kelompok.js";
-import { ctx, esc, option, pad2, isEn, lecturerHeader } from "./shared.js";
+import { lecturerStudents } from "../data/dosen-kelompok.js";
+import { ctx, esc, option, pad2, isEn, lecturerHeader, formatTanggal, formatWaktu, initials } from "./shared.js";
 
 export function lecturerDashboard() {
-  const L = ctx.local;
-  L.page ??= 1;
-  const pageSize = 3;
-  const totalPages = Math.max(1, Math.ceil(lecturerRows.length / pageSize));
-  const rows = lecturerRows.slice((L.page - 1) * pageSize, L.page * pageSize);
-  const first = lecturerRows.length === 0 ? 0 : (L.page - 1) * pageSize + 1;
-  const last = Math.min(L.page * pageSize, lecturerRows.length);
+  const d = ctx.data;
+  const rows = (d.jadwal ?? []).map((r) => ({
+    course: r.judul,
+    room: r.ruangan,
+    group: `Kelompok ${pad2(r.kelompok)}`,
+    date: formatTanggal(r.tanggal),
+    time: formatWaktu(r.jamMulai, r.jamSelesai, r.durasiMenit),
+  }));
+  const page = d.page ?? 1;
+  const totalPages = d.totalPages ?? 1;
+  const total = d.total ?? 0;
+  const pageSize = d.pageSize ?? 3;
+  const first = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const last = Math.min(page * pageSize, total);
   return `
   <main class="dashboard-page lecturer-page">
     ${lecturerHeader("dashboard")}
     <div class="lecturer-content">
       <section class="profile-banner">
         <div class="profile-glow" aria-hidden="true"></div>
-        <div class="avatar lecturer-avatar">BA</div>
+        <div class="avatar lecturer-avatar">${esc(initials(d.nama))}</div>
         <div class="profile-copy lecturer-profile">
-          <h1>Veronica Sri Moertini</h1>
-          <p>Program Studi Sarjana Informatika (2024)</p>
+          <h1>${esc(d.nama ?? "")}</h1>
+          <p>Program Studi ${esc(d.programStudi ?? "")}${d.tahunKurikulum ? ` (${d.tahunKurikulum})` : ""}</p>
           <p>Universitas Katolik Parahyangan</p>
         </div>
       </section>
@@ -35,13 +42,13 @@ export function lecturerDashboard() {
         <div class="lecturer-table-fill"></div>
       </div>
       <div class="pagination-footer">
-        <p class="pagination-summary">Menampilkan <strong>${first} - ${last}</strong> dari ${lecturerRows.length} Data</p>
+        <p class="pagination-summary">Menampilkan <strong>${first} - ${last}</strong> dari ${total} Data</p>
         <div class="pagination" aria-label="Pagination">
-          ${totalPages > 1 ? `<button aria-label="Halaman sebelumnya" ${L.page === 1 ? "disabled" : ""} data-action="page-prev" type="button"><img alt="" src="/assets/features/lecturer_dashboard/4ef17.svg"></button>` : ""}
+          ${totalPages > 1 ? `<button aria-label="Halaman sebelumnya" ${page === 1 ? "disabled" : ""} data-action="page-prev" type="button"><img alt="" src="/assets/features/lecturer_dashboard/4ef17.svg"></button>` : ""}
           ${Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => `
-            <button ${p === L.page ? 'aria-current="page"' : ""} class="${p === L.page ? "pagination-active" : ""}"
+            <button ${p === page ? 'aria-current="page"' : ""} class="${p === page ? "pagination-active" : ""}"
               data-action="page-go" data-page="${p}" type="button">${p}</button>`).join("")}
-          ${totalPages > 1 ? `<button aria-label="Halaman berikutnya" ${L.page === totalPages ? "disabled" : ""} data-action="page-next" type="button"><img alt="" src="/assets/features/lecturer_dashboard/1c753.svg"></button>` : ""}
+          ${totalPages > 1 ? `<button aria-label="Halaman berikutnya" ${page === totalPages ? "disabled" : ""} data-action="page-next" type="button"><img alt="" src="/assets/features/lecturer_dashboard/1c753.svg"></button>` : ""}
         </div>
       </div>
     </div>
