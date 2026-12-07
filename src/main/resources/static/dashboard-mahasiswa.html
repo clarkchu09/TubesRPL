@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Mahasiswa | APJTPB</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@700&family=Nunito:wght@600&family=Nunito+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard-shared.css" />
+    <link rel="stylesheet" href="/css/mahasiswa.css" />
+    <link rel="stylesheet" href="/css/dosen-kelompok.css" />
+    <link rel="stylesheet" href="/css/dosen-jadwal.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body>
+    <div class="language-root">
+      <main class="dashboard-page">
+      <header class="dashboard-header">
+        <button class="brand brand-button" data-nav="/dashboard/mahasiswa" type="button">
+          <img alt="" src="/assets/dashboard/7f1dc.svg"><span>APJTPB</span>
+        </button>
+        <nav aria-label="Navigasi mahasiswa">
+          <button aria-label="Switch to English" class="language-toggle" data-action="toggle-lang" title="English" type="button">
+            <img alt="" class="language-icon" src="/assets/dashboard/e1c1f.svg"><span>EN</span>
+          </button>
+          <button aria-current="page" class="nav-link nav-link--active" data-nav="/dashboard/mahasiswa" type="button">Dashboard<br>Mahasiswa</button>
+          <button class="nav-link" data-nav="/jadwal/mahasiswa" type="button">Isi Jadwal<br>Mahasiswa</button>
+          <button class="nav-link" data-nav="/tugas-besar/mahasiswa" type="button">Isi<br>Tugas Besar</button>
+          <button class="nav-link nav-link--logout" data-action="logout" type="button">Keluar</button>
+        </nav>
+      </header>
+        <div class="dashboard-content">
+          <section class="profile-banner" aria-label="Profil mahasiswa">
+            <div class="profile-glow" aria-hidden="true"></div>
+            <div class="avatar" id="profile-avatar"></div>
+            <div class="profile-copy">
+              <h1 id="profile-name"></h1>
+              <p>NPM: <strong id="profile-npm"></strong></p>
+              <p>Universitas Katolik Parahyangan</p>
+            </div>
+          </section>
+          <section class="schedule-section" aria-labelledby="schedule-title">
+            <h2 id="schedule-title"><img alt="" src="/assets/dashboard/f88ab.svg">Jadwal Presentasi Hari Ini &amp; Mendatang</h2>
+            <!-- Kartu jadwal diisi oleh js/pages/dashboard-mahasiswa.js memakai template di bawah -->
+            <div class="schedule-list" id="schedule-list"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <template id="tpl-schedule-card">
+      <article class="schedule-card">
+        <div class="schedule-heading">
+          <div class="schedule-meta"><span data-f="group"></span><small data-f="course"></small></div>
+          <h3 data-f="title"></h3>
+        </div>
+        <div class="schedule-metrics">
+          <div class="schedule-metric">
+            <img alt="" src="/assets/dashboard/798be.svg">
+            <div><span>Waktu &amp; Durasi</span><strong data-f="date"></strong><small data-f="time"></small></div>
+          </div>
+          <div class="schedule-metric">
+            <img alt="" src="/assets/dashboard/dfad7.svg">
+            <div><span>Ruangan</span><strong data-f="room"></strong></div>
+          </div>
+          <div class="schedule-metric">
+            <img alt="" src="/assets/dashboard/1a291.svg">
+            <div><span>Dosen</span><strong data-f="lecturer"></strong></div>
+          </div>
+        </div>
+        <div class="members">
+          <span>Anggota Tim Pengembang:</span>
+          <div data-members></div>
+        </div>
+      </article>
+    </template>
+    <template id="tpl-member-chip"><small data-f="name"></small></template>
+    <script type="module" src="/js/pages/dashboard-mahasiswa.js"></script>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Isi Jadwal Mahasiswa | APJTPB</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@700&family=Nunito:wght@600&family=Nunito+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard-shared.css" />
+    <link rel="stylesheet" href="/css/mahasiswa.css" />
+    <link rel="stylesheet" href="/css/dosen-kelompok.css" />
+    <link rel="stylesheet" href="/css/dosen-jadwal.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body>
+    <div class="language-root">
+      <main class="dashboard-page feature-page">
+      <header class="dashboard-header">
+        <button class="brand brand-button" data-nav="/dashboard/mahasiswa" type="button">
+          <img alt="" src="/assets/features/schedule/7f1dc.svg"><span>APJTPB</span>
+        </button>
+        <nav aria-label="Navigasi mahasiswa">
+          <button aria-label="Switch to English" class="language-toggle" data-action="toggle-lang" title="English" type="button">
+            <img alt="" class="language-icon" src="/assets/features/schedule/e1c1f.svg"><span>EN</span>
+          </button>
+          <button class="nav-link" data-nav="/dashboard/mahasiswa" type="button">Dashboard<br>Mahasiswa</button>
+          <button aria-current="page" class="nav-link nav-link--active" data-nav="/jadwal/mahasiswa" type="button">Isi Jadwal<br>Mahasiswa</button>
+          <button class="nav-link" data-nav="/tugas-besar/mahasiswa" type="button">Isi<br>Tugas Besar</button>
+          <button class="nav-link nav-link--logout" data-action="logout" type="button">Keluar</button>
+        </nav>
+      </header>
+        <section class="feature-content">
+          <h1 class="feature-title">Pilih mata kuliah</h1>
+          <div class="feature-controls feature-controls--schedule">
+            <label class="filter-card">
+              <span>Semester</span>
+              <select aria-label="Semester" id="semester-select" data-key="semester">
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5" selected>Semester 5</option>
+              </select>
+            </label>
+            <button class="feature-primary-button" id="save-courses" type="button">Simpan Jadwal</button>
+          </div>
+          <p class="form-message" id="page-message" aria-live="polite"></p>
+          <p class="section-label">Mata kuliah yang dibuka pada semester ini</p>
+          <!-- Baris mata kuliah diisi oleh js/pages/jadwal-mahasiswa.js memakai template di bawah -->
+          <div class="course-table" role="table" id="course-table">
+            <div class="course-table-head" role="row">
+              <span>Kode &amp; Mata Kuliah</span><span>Dosen Pengampu</span><span>Kelas</span>
+              <span class="sr-only">Pilih</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <template id="tpl-course-row">
+      <label class="course-row" role="row">
+        <span data-append="course"><strong data-f="code"></strong></span>
+        <span data-f="lecturer"></span>
+        <span data-f="className"></span>
+        <input type="checkbox">
+      </label>
+    </template>
+    <script type="module" src="/js/pages/jadwal-mahasiswa.js"></script>
+  </body>
+</html>
