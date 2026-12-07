@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Kelompok | APJTPB</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@700&family=Nunito:wght@600&family=Nunito+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard-shared.css" />
+    <link rel="stylesheet" href="/css/mahasiswa.css" />
+    <link rel="stylesheet" href="/css/dosen-kelompok.css" />
+    <link rel="stylesheet" href="/css/dosen-jadwal.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body>
+    <div class="language-root">
+      <main class="dashboard-page feature-page">
+      <header class="dashboard-header">
+        <button class="brand brand-button" data-nav="/dashboard/mahasiswa" type="button">
+          <img alt="" src="/assets/features/edit/7f1dc.svg"><span>APJTPB</span>
+        </button>
+        <nav aria-label="Navigasi mahasiswa">
+          <button aria-label="Switch to English" class="language-toggle" data-action="toggle-lang" title="English" type="button">
+            <img alt="" class="language-icon" src="/assets/features/edit/e1c1f.svg"><span>EN</span>
+          </button>
+          <button class="nav-link" data-nav="/dashboard/mahasiswa" type="button">Dashboard<br>Mahasiswa</button>
+          <button class="nav-link" data-nav="/jadwal/mahasiswa" type="button">Isi Jadwal<br>Mahasiswa</button>
+          <button aria-current="page" class="nav-link nav-link--active" data-nav="/tugas-besar/mahasiswa" type="button">Isi<br>Tugas Besar</button>
+          <button class="nav-link nav-link--logout" data-action="logout" type="button">Keluar</button>
+        </nav>
+      </header>
+        <section class="edit-content">
+          <article class="edit-summary">
+            <small id="task-course"></small>
+            <h1 id="task-title"></h1>
+          </article>
+          <h2 class="edit-title">Edit kelompok</h2>
+          <section class="member-editor">
+            <h3>Tambah anggota</h3>
+            <label>
+              <span>Nama</span>
+              <!-- Pilihan mahasiswa (setelah placeholder) diisi oleh js/pages/tugas-besar-edit.js -->
+              <select aria-label="Cari dan tambah mahasiswa" id="add-member" data-key="edit-add">
+                <option value="" selected>+ Cari &amp; tambah Mahasiswa</option>
+              </select>
+            </label>
+            <p class="section-label" id="quota-info"></p>
+            <div class="member-list" id="member-list"></div>
+          </section>
+          <p class="form-message" id="page-message" aria-live="polite"></p>
+          <button class="save-changes" id="save-edit" type="button">Simpan perubahan</button>
+        </section>
+      </main>
+    </div>
+    <template id="tpl-member-row">
+      <div class="member-row">
+        <img alt="" src="/assets/features/edit/fd43c.svg">
+        <span data-f="name"></span>
+        <button data-action="remove-member" type="button">
+          <img alt="" src="/assets/features/edit/49b2d.svg">
+        </button>
+      </div>
+    </template>
+    <script type="module" src="/js/pages/tugas-besar-edit.js"></script>
+  </body>
+</html>
