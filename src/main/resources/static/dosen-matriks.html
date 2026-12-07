@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matriks Ketersediaan Waktu | APJTPB</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@700&family=Nunito:wght@600&family=Nunito+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard-shared.css" />
+    <link rel="stylesheet" href="/css/mahasiswa.css" />
+    <link rel="stylesheet" href="/css/dosen-kelompok.css" />
+    <link rel="stylesheet" href="/css/dosen-jadwal.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body>
+    <div class="language-root">
+      <main class="dashboard-page lecturer-feature-page">
+      <header class="dashboard-header lecturer-header">
+        <button class="brand brand-button" data-nav="/dashboard/dosen" type="button">
+          <img alt="" src="/assets/features/matrix/7f1dc.svg"><span>APJTPB</span>
+        </button>
+        <nav aria-label="Navigasi dosen">
+          <button aria-label="Switch to English" class="language-toggle" data-action="toggle-lang" title="English" type="button">
+            <img alt="" class="language-icon" src="/assets/features/matrix/e1c1f.svg"><span>EN</span>
+          </button>
+          <select aria-label="Navigasi dosen mobile" class="mobile-lecturer-nav" data-change="nav-select">
+            <option value="/dashboard/dosen">Dashboard Dosen</option>
+            <option value="/dosen/kelola-kelompok">Kelola Kelompok</option>
+            <option value="/dosen/matriks" selected>Matriks Ketersediaan Waktu</option>
+            <option value="/dosen/penjadwalan">Penjadwalan Presentasi</option>
+          </select>
+          <button class="nav-link" data-nav="/dashboard/dosen" type="button">Dashboard Dosen</button>
+          <button class="nav-link" data-nav="/dosen/kelola-kelompok" type="button">Kelola Kelompok</button>
+          <button aria-current="page" class="nav-link nav-link--active" data-nav="/dosen/matriks" type="button">Matriks Ketersediaan Waktu</button>
+          <button class="nav-link" data-nav="/dosen/penjadwalan" type="button">Penjadwalan Presentasi</button>
+          <button class="nav-link nav-link--logout" data-action="logout" type="button">Keluar</button>
+        </nav>
+      </header>
+        <section class="matrix-content">
+          <div class="matrix-intro">
+            <div>
+              <h1><img alt="" src="/assets/features/matrix/bfdbb.svg">Matriks Pemetaan Ketersediaan Waktu (Heatmap Slot Availability)</h1>
+              <p>Analisis instan komputasi irisan slot waktu luang<br>antara anggota kelompok terpilih dan dosen pengampu.</p>
+            </div>
+            <label>
+              <span>Analisis Kelompok:</span>
+              <select id="matrix-group" data-key="matrix-group"></select>
+            </label>
+          </div>
+          <div class="matrix-week">
+            <button aria-label="Minggu sebelumnya" id="week-prev" type="button">&lsaquo;</button>
+            <strong id="week-label"></strong>
+            <button aria-label="Minggu berikutnya" id="week-next" type="button">&rsaquo;</button>
+          </div>
+          <p class="form-message" id="page-message" aria-live="polite"></p>
+          <div class="matrix-legend">
+            <strong>Legenda Matriks:</strong>
+            <span class="legend-student">Kuliah Mahasiswa Bentrok</span>
+            <span class="legend-exam">Jadwal Ujian / Dosen Mengawas</span>
+            <span class="legend-teach">Jadwal Mengajar Dosen</span>
+          </div>
+          <div class="matrix-scroll">  
+            <div class="availability-matrix" id="matrix">
+              <div class="matrix-corner">Waktu (WIB)</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <template id="tpl-matrix-day">
+      <div class="matrix-day"><strong data-f="day"></strong><small data-f="date"></small></div>
+    </template>
+    <template id="tpl-matrix-row">
+      <div class="matrix-row"><div class="matrix-time" data-f="time"></div></div>
+    </template>
+    <template id="tpl-matrix-cell"><div class="matrix-cell"></div></template>
+    <script type="module" src="/js/pages/dosen-matriks.js"></script>
+  </body>
+</html>

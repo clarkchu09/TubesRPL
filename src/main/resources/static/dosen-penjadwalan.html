@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Penjadwalan Presentasi | APJTPB</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@700&family=Nunito:wght@600&family=Nunito+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"/>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard-shared.css" />
+    <link rel="stylesheet" href="/css/mahasiswa.css" />
+    <link rel="stylesheet" href="/css/dosen-kelompok.css" />
+    <link rel="stylesheet" href="/css/dosen-jadwal.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body>
+    <div class="language-root">
+      <main class="dashboard-page lecturer-feature-page">
+      <header class="dashboard-header lecturer-header">
+        <button class="brand brand-button" data-nav="/dashboard/dosen" type="button">
+          <img alt="" src="/assets/features/create_schedule/7f1dc.svg"><span>APJTPB</span>
+        </button>
+        <nav aria-label="Navigasi dosen">
+          <button aria-label="Switch to English" class="language-toggle" data-action="toggle-lang" title="English" type="button">
+            <img alt="" class="language-icon" src="/assets/features/create_schedule/e1c1f.svg"><span>EN</span>
+          </button>
+          <select aria-label="Navigasi dosen mobile" class="mobile-lecturer-nav" data-change="nav-select">
+            <option value="/dashboard/dosen">Dashboard Dosen</option>
+            <option value="/dosen/kelola-kelompok">Kelola Kelompok</option>
+            <option value="/dosen/matriks">Matriks Ketersediaan Waktu</option>
+            <option value="/dosen/penjadwalan" selected>Penjadwalan Presentasi</option>
+          </select>
+          <button class="nav-link" data-nav="/dashboard/dosen" type="button">Dashboard Dosen</button>
+          <button class="nav-link" data-nav="/dosen/kelola-kelompok" type="button">Kelola Kelompok</button>
+          <button class="nav-link" data-nav="/dosen/matriks" type="button">Matriks Ketersediaan Waktu</button>
+          <button aria-current="page" class="nav-link nav-link--active" data-nav="/dosen/penjadwalan" type="button">Penjadwalan Presentasi</button>
+          <button class="nav-link nav-link--logout" data-action="logout" type="button">Keluar</button>
+        </nav>
+      </header>
+        <section class="create-schedule-content">
+          <h1>Buat Jadwal</h1>
+          <div class="schedule-builder">
+            <div class="schedule-form" id="schedule-form">
+              <label class="schedule-field">
+                <span>Tanggal</span>
+                <div>
+                  <input aria-label="Tanggal presentasi" data-field="date" type="date">
+                  <img alt="" src="/assets/features/create_schedule/af45a.svg">
+                </div>
+              </label>
+              <div class="time-fields">
+                <label>
+                  <span>Waktu Mulai</span>
+                  <div><img alt="" src="/assets/features/create_schedule/0e851.svg"><input data-field="start" type="time" value="13:30"></div>
+                </label>
+                <label>
+                  <span>Waktu Selesai</span>
+                  <div><img alt="" src="/assets/features/create_schedule/0e851.svg"><input data-field="end" type="time" value="14:00"></div>
+                </label>
+              </div>
+              <label class="schedule-field">
+                <span>Mata Kuliah Tugas Besar</span>
+                <select data-field="course"></select>
+              </label>
+              <label class="schedule-field">
+                <span>Kelompok</span>
+                <select data-field="group"></select>
+              </label>
+              <label class="schedule-field">
+                <span>Ruangan</span>
+                <select data-field="room"></select>
+              </label>
+            </div>
+            <aside class="schedule-summary" id="schedule-summary">
+              <h2>Ringkasan jadwal</h2>
+              <div class="summary-time">
+                <div><small id="sum-month"></small><strong id="sum-day"></strong></div>
+                <span id="sum-date"><strong id="sum-time"></strong></span>
+              </div>
+              <dl>
+                <dt>Kelompok</dt><dd id="sum-group"></dd>
+                <dt>Anggota</dt><dd id="sum-members"></dd>
+                <dt>Mata Kuliah</dt><dd id="sum-course"></dd>
+                <dt>Durasi presentasi</dt><dd id="sum-duration"></dd>
+                <dt>Ruangan</dt><dd id="sum-room"></dd>
+              </dl>
+              <p><img alt="" src="/assets/features/create_schedule/d4b94.svg">Dipilih dari matriks ketersediaan waktu.</p>
+            </aside>
+          </div>
+          <p class="form-message" id="page-message" aria-live="polite"></p>
+          <button class="create-schedule-button" id="create-schedule" type="button">
+            Buat Jadwal<img alt="" src="/assets/features/create_schedule/3f7ee.svg">
+          </button>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/js/pages/dosen-penjadwalan.js"></script>
+  </body>
+</html>
