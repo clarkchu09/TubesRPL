@@ -3,30 +3,65 @@ package com.example.TubesRPL.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/**
- * Frontend berupa single-page app (HTML + CSS + JavaScript) di folder
- * src/main/resources/static. Semua URL halaman diarahkan ke index.html,
- * lalu JavaScript (js/app.js) yang menampilkan halaman sesuai URL.
- * Ini membuat refresh browser di /dashboard/mahasiswa dst. tetap berfungsi.
- */
 @Controller
 public class PageController {
 
-	@GetMapping({
-			"/login/mahasiswa",
-			"/login/dosen",
-			"/dashboard/mahasiswa",
-			"/jadwal/mahasiswa",
-			"/tugas-besar/mahasiswa",
-			"/tugas-besar/edit",
-			"/dashboard/dosen",
-			"/dosen/kelola-kelompok",
-			"/dosen/matriks",
-			"/dosen/penjadwalan",
-			"/admin/data",
-			"/admin/jadwal"
-	})
-	public String spaPages() {
-		return "forward:/index.html";
+	//login
+	@GetMapping({ "/", "/login/mahasiswa", "/login/dosen" })
+	public String login() {
+		return "forward:/login.html";
+	}
+
+	//mahasiswa
+	@GetMapping("/dashboard/mahasiswa")
+	public String dashboardMahasiswa() {
+		return "forward:/dashboard-mahasiswa.html";
+	}
+
+	@GetMapping("/jadwal/mahasiswa")
+	public String jadwalMahasiswa() {
+		return "forward:/jadwal-mahasiswa.html";
+	}
+
+	@GetMapping("/tugas-besar/mahasiswa")
+	public String tugasBesarMahasiswa() {
+		return "forward:/tugas-besar-mahasiswa.html";
+	}
+
+	@GetMapping("/tugas-besar/edit")
+	public String tugasBesarEdit() {
+		return "forward:/tugas-besar-edit.html";
+	}
+
+	//dosen
+	@GetMapping("/dashboard/dosen")
+	public String dashboardDosen() {
+		return "forward:/dashboard-dosen.html";
+	}
+
+	@GetMapping("/dosen/kelola-kelompok")
+	public String dosenKelolaKelompok() {
+		return "forward:/dosen-kelola-kelompok.html";
+	}
+
+	@GetMapping("/dosen/matriks")
+	public String dosenMatriks() {
+		return "forward:/dosen-matriks.html";
+	}
+
+	@GetMapping("/dosen/penjadwalan")
+	public String dosenPenjadwalan() {
+		return "forward:/dosen-penjadwalan.html";
+	}
+
+	// ---------- Admin ----------
+	@GetMapping("/admin/data")
+	public String adminData() {
+		return "forward:/admin-data.html";
+	}
+
+	@GetMapping("/admin/jadwal")
+	public String adminJadwal() {
+		return "forward:/admin-jadwal.html";
 	}
 }
