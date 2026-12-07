@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pengelolaan Jadwal | APJTPB</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@700&family=Nunito:wght@600&family=Nunito+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard-shared.css" />
+    <link rel="stylesheet" href="/css/mahasiswa.css" />
+    <link rel="stylesheet" href="/css/dosen-kelompok.css" />
+    <link rel="stylesheet" href="/css/dosen-jadwal.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body>
+    <div class="language-root">
+      <main class="dashboard-page admin-page">
+      <header class="dashboard-header admin-header">
+        <div class="brand"><img alt="" src="/assets/features/admin_schedule/7f1dc.svg"><span>APJTPB</span></div>
+        <nav aria-label="Navigasi admin">
+          <button aria-label="Switch to English" class="language-toggle" data-action="toggle-lang" title="English" type="button">
+            <img alt="" class="language-icon" src="/assets/features/admin_schedule/e1c1f.svg"><span>EN</span>
+          </button>
+          <button class="nav-link" data-nav="/admin/data" type="button">Pengelolaan<br>Data</button>
+          <button aria-current="page" class="nav-link nav-link--active" data-nav="/admin/jadwal" type="button">Pengelolaan<br>Jadwal</button>
+          <button class="nav-link nav-link--logout" data-action="logout" type="button">Keluar</button>
+        </nav>
+      </header>
+        <section class="admin-content">
+          <h1>Pengelolaan Jadwal</h1>
+          <section class="upload-section" data-kind="jadwal">
+            <h2>Data Jadwal Mata Kuliah</h2>
+            <label class="upload-dropzone">
+              <input accept=".xlsx,.xls,.csv" type="file">
+              <img alt="" src="/assets/features/admin_schedule/91823.svg">
+              <strong data-file-name>Masukan file</strong>
+              <span data-file-info hidden></span>
+              <span data-file-error hidden></span>
+            </label>
+            <button data-save disabled type="button">Simpan</button>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/js/pages/admin-jadwal.js"></script>
+  </body>
+</html>
