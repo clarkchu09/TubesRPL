@@ -154,3 +154,12 @@
     flex: 0 0 auto;
   }
 }
+
+/* pesan kosong di dalam daftar (mis. "Belum ada kelompok") */
+.empty-note {
+  grid-column: 1 / -1;
+  margin: 16px 0;
+  color: #6b7280;
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 14px;
+}

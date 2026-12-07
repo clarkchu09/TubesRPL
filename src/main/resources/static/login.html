@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | APJTPB - Aplikasi Pengaturan Jadwal Presentasi Tugas Besar</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@700&family=Nunito:wght@600&family=Nunito+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard-shared.css" />
+    <link rel="stylesheet" href="/css/mahasiswa.css" />
+    <link rel="stylesheet" href="/css/dosen-kelompok.css" />
+    <link rel="stylesheet" href="/css/dosen-jadwal.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body>
+    <div class="language-root">
+      <main class="login-page">
+        <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+        <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
+      <button aria-label="Switch to English" class="language-toggle language-toggle--login" data-action="toggle-lang" title="English" type="button">
+        <img alt="" class="language-icon" src="/assets/dashboard/e1c1f.svg"><span>EN</span>
+      </button>
+        <section class="login-card" aria-labelledby="login-title">
+          <header class="login-header">
+            <h1 id="login-title">Login ke Akun Anda</h1>
+            <p>Aplikasi Pengaturan Jadwal Presentasi Tugas Besar</p>
+          </header>
+          <!-- Peran (mahasiswa / dosen / admin) ditentukan dari URL oleh js/pages/login.js -->
+          <form class="login-form" id="login-form">
+            <fieldset class="role-picker">
+              <legend>Pilih peran Anda</legend>
+              <div class="role-options">
+                <button aria-pressed="false" class="role-option" data-nav="/login/mahasiswa" data-role="student" type="button">
+                  <img alt="" class="role-icon role-icon--student" src="/assets/bfc3b.svg"><span>Mahasiswa</span>
+                </button>
+                <button aria-pressed="false" class="role-option" data-nav="/login/dosen" data-role="lecturer" type="button">
+                  <img alt="" class="role-icon role-icon--lecturer" src="/assets/a6017.svg"><span>Dosen</span>
+                </button>
+                <button aria-pressed="false" class="role-option" data-nav="/" data-role="admin" type="button">
+                  <img alt="" class="role-icon role-icon--admin" src="/assets/5219e.svg"><span>Admin</span>
+                </button>
+              </div>
+            </fieldset>
+            <div class="credentials">
+              <label class="field">
+                <span>Email</span>
+                <span class="input-shell">
+                  <img alt="" src="/assets/c6d15.svg">
+                  <input autocomplete="email" name="email" placeholder="Contoh@email.com" required type="email">
+                </span>
+              </label>
+              <label class="field">
+                <span>Password</span>
+                <span class="input-shell">
+                  <img alt="" src="/assets/f5daa.svg">
+                  <input autocomplete="current-password" name="password" placeholder="Password" required type="password">
+                </span>
+              </label>
+            </div>
+            <div class="form-footer">
+              <p aria-live="polite" class="form-message"></p>
+              <button class="submit-button" type="submit">
+                <span>Masuk ke Aplikasi</span>
+                <img alt="" src="/assets/77060.svg">
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/js/pages/login.js"></script>
+  </body>
+</html>

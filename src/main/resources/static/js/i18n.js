@@ -1,5 +1,6 @@
-// Terjemahan Indonesia -> Inggris. Teks pada halaman diterjemahkan setelah render
-// (sama seperti perilaku aplikasi React sebelumnya).
+// Terjemahan Indonesia -> Inggris. Teks pada halaman diterjemahkan setelah halaman dimuat
+// (dan setiap kali bagian dinamisnya digambar ulang). Teks asli (Indonesia) diingat,
+// jadi tombol ID/EN bisa bolak-balik tanpa memuat ulang halaman.
 
 const englishTranslations = {
   "Login ke Akun Anda": "Login to Your Account",
@@ -102,6 +103,35 @@ const englishTranslations = {
   Pilih: "Select",
   "Gagal membaca file. Pastikan formatnya .xlsx, .xls, atau .csv.":
     "Failed to read the file. Make sure the format is .xlsx, .xls, or .csv.",
+  "Belum ada mata kuliah yang dibuka pada semester ini.": "No courses are open for this semester yet.",
+  "Dosen belum membuat kelompok untuk tugas besar ini.": "The lecturer has not created groups for this final project yet.",
+  "Anda belum mengambil kelas yang memiliki tugas besar. Isi Jadwal Mahasiswa terlebih dahulu.":
+    "You have not taken any class that has a final project. Fill in your student schedule first.",
+  PENUH: "FULL",
+  "Anda hanya dapat mengedit kelompok Anda sendiri.": "You can only edit your own group.",
+  'Belum ada kelompok. Tekan "Buat Slot Kelompok" untuk membuatnya.': 'No groups yet. Press "Create Group Slot" to create one.',
+  "Anda belum memiliki tugas besar pada periode akademik aktif.": "You have no final projects in the active academic period.",
+  "Belum ada kelompok yang berisi mahasiswa.": "There are no groups with students yet.",
+  "Belum ada kelompok yang berisi mahasiswa, jadi belum ada yang bisa dijadwalkan.":
+    "There are no groups with students yet, so nothing can be scheduled.",
+  "Waktu selesai harus setelah waktu mulai.": "End time must be after start time.",
+  "Lengkapi tanggal, kelompok, dan ruangan terlebih dahulu.": "Please complete the date, group, and room first.",
+  "Kuota kelompok sudah penuh.": "The group quota is already full.",
+  "Kuota tidak boleh lebih kecil dari jumlah anggota saat ini.": "The quota cannot be smaller than the current number of members.",
+  "Mahasiswa sudah memiliki kelompok pada tugas besar ini.": "The student already has a group for this final project.",
+  "Ruangan sudah dipakai presentasi lain pada waktu tersebut.": "The room is already used by another presentation at that time.",
+  "Data bentrok dengan data yang sudah ada.": "The data conflicts with existing data.",
+  Keluar: "Logout",
+  "Belum ada jadwal presentasi.": "No presentation schedule yet.",
+  "Menyimpan...": "Saving...",
+  "Email atau password salah": "Incorrect email or password",
+  "Data login tidak lengkap": "Login details are incomplete",
+  "Tidak dapat terhubung ke server.": "Cannot connect to the server.",
+  "Sesi berakhir, silakan login kembali.": "Session expired, please log in again.",
+  "Anda tidak berhak mengakses data ini.": "You are not allowed to access this data.",
+  "Data tidak ditemukan.": "Data not found.",
+  "Terjadi kesalahan di server.": "A server error occurred.",
+  "Permintaan gagal.": "The request failed.",
 };
 
 function translate(value) {
@@ -140,6 +170,26 @@ function splitIntoLines(text, count) {
   return Array.from({ length: count }, (_, i) => words.slice(i * per, (i + 1) * per).join(" "));
 }
 
+// Teks asli (Indonesia) tiap text node / placeholder yang pernah diterjemahkan.
+// "shown" = teks hasil terjemahan; dipakai untuk memastikan kita hanya memulihkan
+// node yang belum diubah oleh kode lain.
+const originalText = new WeakMap(); // Text node -> { original, shown }
+const originalPlaceholder = new WeakMap(); // <input> -> { original, shown }
+
+function setText(node, value, done) {
+  const known = originalText.get(node);
+  originalText.set(node, { original: known ? known.original : node.nodeValue, shown: value });
+  node.nodeValue = value;
+  done?.add(node);
+}
+
+function textNodes(root) {
+  const nodes = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node);
+  return nodes;
+}
+
 function translateLineBrokenGroups(root, done) {
   const parents = new Set([...root.querySelectorAll("br")].map((br) => br.parentNode));
   for (const parent of parents) {
@@ -151,35 +201,45 @@ function translateLineBrokenGroups(root, done) {
     const translated = translate(joined);
     if (translated === joined) continue;
     const parts = splitIntoLines(translated, lines.length);
-    lines.forEach((n, i) => {
-      n.nodeValue = parts[i] ?? "";
-      done.add(n); // jangan diterjemahkan lagi per-node (mis. "Data" -> "records")
-    });
+    // jangan diterjemahkan lagi per-node (mis. "Data" -> "records")
+    lines.forEach((n, i) => setText(n, parts[i] ?? "", done));
   }
+}
+
+function restoreIndonesian(root) {
+  for (const node of textNodes(root)) {
+    const known = originalText.get(node);
+    if (known && node.nodeValue === known.shown) node.nodeValue = known.original;
+    originalText.delete(node);
+  }
+  root.querySelectorAll("input[placeholder]").forEach((input) => {
+    const known = originalPlaceholder.get(input);
+    if (known && input.placeholder === known.shown) input.placeholder = known.original;
+    originalPlaceholder.delete(input);
+  });
 }
 
 export function translateVisibleDocument(language, root = document.body) {
   document.documentElement.lang = language === "en" ? "en" : "id";
+  restoreIndonesian(root); // mulai selalu dari teks Indonesia
   if (language === "id") return;
 
   const done = new WeakSet();
   translateLineBrokenGroups(root, done);
 
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let node = walker.nextNode();
-  while (node) {
-    if (done.has(node)) {
-      node = walker.nextNode();
-      continue;
-    }
+  for (const node of textNodes(root)) {
+    if (done.has(node)) continue;
     const text = node.nodeValue ?? "";
     const trimmed = text.trim();
     const translated = translate(trimmed);
-    if (trimmed && translated !== trimmed) node.nodeValue = text.replace(trimmed, translated);
-    node = walker.nextNode();
+    if (trimmed && translated !== trimmed) setText(node, text.replace(trimmed, translated));
   }
 
   root.querySelectorAll("input[placeholder]").forEach((input) => {
-    input.placeholder = translate(input.placeholder);
+    const translated = translate(input.placeholder);
+    if (translated !== input.placeholder) {
+      originalPlaceholder.set(input, { original: input.placeholder, shown: translated });
+      input.placeholder = translated;
+    }
   });
 }
