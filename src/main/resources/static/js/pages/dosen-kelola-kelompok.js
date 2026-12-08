@@ -3,6 +3,8 @@
 // Pemilik: Roy
 // URL: /dosen/kelola-kelompok
 // Backend: GET /api/dosen/tugas-besar
+//          POST /api/dosen/tugas-besar                     (buat tugas besar baru untuk satu kelas)
+//          GET /api/dosen/kelas                            (kelas yang diampu, untuk form buat tugas besar)
 //          GET/POST /api/dosen/tugas-besar/{id}/kelompok   (POST = buat slot kelompok baru)
 //          PUT /api/dosen/kelompok/{id}                    (simpan anggota + kuota)
 // Perubahan anggota/kuota baru masuk database setelah tombol "Simpan" di kelompok itu ditekan.
@@ -16,6 +18,12 @@ const container = document.getElementById("managed-groups");
 const taskSelect = document.getElementById("course-select");
 const message = document.getElementById("page-message");
 const addSlotButton = document.getElementById("add-group-slot");
+const newTaskToggle = document.getElementById("new-task-toggle");
+const newTaskForm = document.getElementById("new-task-form");
+const newTaskClass = document.getElementById("new-task-class");
+const newTaskTitle = document.getElementById("new-task-title");
+const newTaskSave = document.getElementById("new-task-save");
+const newTaskCancel = document.getElementById("new-task-cancel");
 
 let groups = []; // { id, nomor, kuota, members: [{id,label}], dirty, saved }
 let tersedia = []; // mahasiswa yang belum punya kelompok di tugas besar ini (menurut database)
@@ -158,16 +166,85 @@ addSlotButton.addEventListener("click", async () => {
 
 taskSelect.addEventListener("change", loadGroups);
 
-try {
+// Isi pilihan tugas besar. selectId (opsional): tugas besar yang langsung dipilih, mis. yang baru dibuat.
+async function loadTasks(selectId) {
   const tasks = await api.get("/api/dosen/tugas-besar");
-  if (tasks.length === 0) {
-    taskSelect.disabled = true;
-    addSlotButton.disabled = true;
-    container.append(emptyNote("Anda belum memiliki tugas besar pada periode akademik aktif."));
-  } else {
-    taskSelect.replaceChildren(...tasks.map((t) => new Option(t.judul, t.id)));
-    await loadGroups();
+  const none = tasks.length === 0;
+  taskSelect.disabled = none;
+  addSlotButton.disabled = none;
+  if (none) {
+    taskSelect.replaceChildren();
+    groups = [];
+    container.replaceChildren(emptyNote("Anda belum memiliki tugas besar pada periode akademik aktif."));
+    return;
   }
+  taskSelect.replaceChildren(...tasks.map((t) => new Option(t.judul, t.id)));
+  if (selectId) taskSelect.value = String(selectId);
+  await loadGroups();
+}
+
+// ---------- Buat Tugas Besar ----------
+let kelasDosen = []; // [{ id, kode, nama, kelas }]
+
+// Judul disarankan otomatis selama belum diubah dosen (data-auto="1")
+function suggestTitle() {
+  if (newTaskTitle.value && newTaskTitle.dataset.auto !== "1") return;
+  const k = kelasDosen.find((x) => String(x.id) === newTaskClass.value);
+  newTaskTitle.value = k ? `Presentasi Tugas Besar ${k.nama} Kelas ${k.kelas}` : "";
+  newTaskTitle.dataset.auto = "1";
+}
+
+newTaskToggle.addEventListener("click", async () => {
+  setMessage(message, "");
+  if (!newTaskForm.hidden) {
+    newTaskForm.hidden = true;
+    return;
+  }
+  try {
+    kelasDosen = await api.get("/api/dosen/kelas");
+    if (kelasDosen.length === 0) {
+      setMessage(message, "Anda belum mengampu kelas pada periode akademik aktif.");
+      return;
+    }
+    newTaskClass.replaceChildren(...kelasDosen.map((k) => new Option(`${k.kode} ${k.nama} - Kelas ${k.kelas}`, k.id)));
+    newTaskTitle.value = "";
+    suggestTitle();
+    newTaskForm.hidden = false;
+    applyLanguage(newTaskForm);
+    newTaskTitle.focus();
+  } catch (err) {
+    setMessage(message, err.message);
+  }
+});
+
+newTaskClass.addEventListener("change", suggestTitle);
+newTaskTitle.addEventListener("input", () => (newTaskTitle.dataset.auto = "0"));
+newTaskCancel.addEventListener("click", () => {
+  newTaskForm.hidden = true;
+  setMessage(message, "");
+});
+
+newTaskForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  setMessage(message, "");
+  const judul = newTaskTitle.value.trim();
+  if (!newTaskClass.value || !judul) {
+    setMessage(message, "Pilih kelas dan isi judul tugas besar.");
+    return;
+  }
+  newTaskSave.disabled = true;
+  try {
+    const hasil = await api.post("/api/dosen/tugas-besar", { kelasId: Number(newTaskClass.value), judul });
+    newTaskForm.hidden = true;
+    await loadTasks(hasil?.id);
+  } catch (err) {
+    setMessage(message, err.message);
+  }
+  newTaskSave.disabled = false;
+});
+
+try {
+  await loadTasks();
 } catch (err) {
   setMessage(message, err.message);
 }

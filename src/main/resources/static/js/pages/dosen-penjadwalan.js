@@ -1,3 +1,7 @@
+// Backend: GET /api/dosen/tugas-besar   (pilihan "Mata Kuliah Tugas Besar", sama dengan halaman Kelola Kelompok)
+//          GET /api/dosen/kelompok-opsi (semua kelompok + anggotanya; kelompok kosong tidak bisa dipilih)
+//          GET /api/dosen/jadwal/cek    (REQ-DSN-05: daftar jadwal yang bentrok dengan slot terpilih)
+//          GET /api/dosen/ruangan, POST /api/dosen/jadwal (backend juga menolak slot yang bentrok)
 import { initPage, applyLanguage, isEn, setLeadingText, navigate, requireRole, setMessage, pad2, isoLokal, seninMinggu } from "../common.js";
 import { api } from "../api.js";
 
@@ -9,13 +13,86 @@ const message = document.getElementById("page-message");
 const createButton = document.getElementById("create-schedule");
 const $ = (id) => document.getElementById(id);
 
-let opsi = [];
+const conflictBox = document.getElementById("schedule-conflict");
+const conflictList = document.getElementById("schedule-conflict-list");
 
-const selectedGroup = () => opsi.find((o) => String(o.id) === fields.group.value);
+let tugas = []; // semua tugas besar dosen pada periode aktif: [{ id, judul, kode, nama }]
+let opsi = []; // semua kelompok dosen: [{ id, nomor, tugasBesarId, judul, namaMk, anggota: [nama] }]
+let bentrok = []; // hasil cek bentrok terakhir untuk slot yang sedang dipilih
+let cekKe = 0; // nomor pengecekan terakhir (jawaban lama yang datang terlambat diabaikan)
+let cekTimer;
 
+const adaAnggota = (o) => o.anggota.length > 0;
+// hanya kelompok yang sudah berisi mahasiswa yang boleh dijadwalkan
+const selectedGroup = () => opsi.find((o) => String(o.id) === fields.group.value && adaAnggota(o));
+
+// Tombol "Buat Jadwal" hanya aktif bila ada kelompok siap dan slotnya tidak bentrok (REQ-DSN-05)
+function updateButton() {
+  createButton.disabled = !selectedGroup() || bentrok.length > 0;
+}
+
+function renderConflicts() {
+  conflictList.replaceChildren(
+    ...bentrok.map((teks) => {
+      const li = document.createElement("li");
+      li.textContent = teks;
+      return li;
+    }),
+  );
+  conflictBox.hidden = bentrok.length === 0;
+  applyLanguage(conflictBox);
+}
+
+// REQ-DSN-05: tanya backend apakah slot (tanggal + jam) bentrok dengan jadwal anggota atau dosen
+async function cekBentrok() {
+  const ke = ++cekKe;
+  const g = selectedGroup();
+  const { date, start, end } = { date: fields.date.value, start: fields.start.value, end: fields.end.value };
+  let hasil = [];
+  if (g && date && start && end && end > start) {
+    try {
+      const q = new URLSearchParams({ kelompokId: g.id, tanggal: date, jamMulai: start, jamSelesai: end });
+      hasil = (await api.get(`/api/dosen/jadwal/cek?${q}`)).bentrok;
+    } catch {
+      hasil = []; // gagal cek: backend tetap memeriksa lagi saat tombol ditekan
+    }
+  }
+  if (ke !== cekKe) return; // sudah ada pengecekan yang lebih baru
+  bentrok = hasil;
+  renderConflicts();
+  updateButton();
+}
+
+function jadwalkanCek() {
+  clearTimeout(cekTimer);
+  cekTimer = setTimeout(cekBentrok, 250);
+}
+
+// Isi dropdown kelompok sesuai tugas besar terpilih (dicocokkan lewat id, bukan judul).
+// Kelompok kosong tetap ditampilkan tapi tidak bisa dipilih, supaya dosen tahu tugas besarnya sudah terbaca.
 function fillGroups() {
-  const list = opsi.filter((o) => o.judul === fields.course.value);
-  fields.group.replaceChildren(...list.map((o) => new Option(`${o.nomor} - ${o.anggota.join(", ")}`, o.id)));
+  setMessage(message, "");
+  const list = opsi.filter((o) => String(o.tugasBesarId) === fields.course.value);
+  const siap = list.filter(adaAnggota);
+  const kosong = isEn() ? "(no members yet)" : "(belum ada anggota)";
+
+  if (list.length === 0) {
+    fields.group.replaceChildren(new Option(isEn() ? "No groups yet" : "Belum ada kelompok", ""));
+    setMessage(message, "Tugas besar ini belum memiliki kelompok. Buat slot kelompok di halaman Kelola Kelompok.");
+  } else {
+    fields.group.replaceChildren(
+      ...list.map((o) => {
+        const option = new Option(`${o.nomor} - ${adaAnggota(o) ? o.anggota.join(", ") : kosong}`, o.id);
+        option.disabled = !adaAnggota(o);
+        return option;
+      }),
+    );
+    if (siap.length > 0) fields.group.value = String(siap[0].id);
+    else setMessage(message, "Kelompok pada tugas besar ini belum berisi mahasiswa. Tambahkan anggota di halaman Kelola Kelompok.");
+  }
+  bentrok = []; // hasil cek lama milik kelompok lain; dicek ulang oleh jadwalkanCek()
+  renderConflicts();
+  updateButton();
 }
 
 function updateSummary() {
@@ -46,6 +123,9 @@ fields.course.addEventListener("change", () => {
 //"input" = saat mengetik / memilih, "change" = saat selesai
 $("schedule-form").addEventListener("input", updateSummary);
 $("schedule-form").addEventListener("change", updateSummary);
+// cek bentrok setiap tanggal/jam/kelompok berubah (ditunda sebentar supaya tidak memanggil API tiap ketikan)
+$("schedule-form").addEventListener("input", jadwalkanCek);
+$("schedule-form").addEventListener("change", jadwalkanCek);
 document.addEventListener("apjtpb:languagechange", updateSummary); // format tanggal ikut bahasa
 
 //klik di mana saja pada input tanggal membuka date picker
@@ -73,22 +153,34 @@ createButton.addEventListener("click", async () => {
     });
     navigate("/dashboard/dosen");
   } catch (err) {
-    setMessage(message, err.message); // mis. ruangan sudah dipakai
-    createButton.disabled = false;
+    setMessage(message, err.message); // mis. ruangan sudah dipakai, atau jadwal bentrok
+    updateButton();
+    if (err.status === 409) cekBentrok(); // tampilkan ulang daftar bentrok terbaru
   }
 });
 
 try {
-  const [kelompok, ruangan] = await Promise.all([api.get("/api/dosen/kelompok-opsi"), api.get("/api/dosen/ruangan")]);
+  // Daftar tugas besar diambil dari endpoint yang sama dengan halaman Kelola Kelompok,
+  // jadi tugas besar yang baru dibuat langsung muncul di sini walaupun kelompoknya belum berisi mahasiswa.
+  const [tugasBesar, kelompok, ruangan] = await Promise.all([
+    api.get("/api/dosen/tugas-besar"),
+    api.get("/api/dosen/kelompok-opsi"),
+    api.get("/api/dosen/ruangan"),
+  ]);
+  tugas = tugasBesar;
   opsi = kelompok;
   fields.room.replaceChildren(...ruangan.map((r) => new Option(r.nama, r.id)));
   fields.date.value = seninMinggu(isoLokal(new Date())) > isoLokal(new Date()) ? seninMinggu() : isoLokal(new Date());
-  if (opsi.length === 0) {
+  if (tugas.length === 0) {
     createButton.disabled = true;
-    setMessage(message, "Belum ada kelompok yang berisi mahasiswa, jadi belum ada yang bisa dijadwalkan.");
+    setMessage(message, "Anda belum memiliki tugas besar pada periode akademik aktif.");
   } else {
-    fields.course.replaceChildren(...[...new Set(opsi.map((o) => o.judul))].map((j) => new Option(j, j)));
+    fields.course.replaceChildren(...tugas.map((t) => new Option(t.judul, t.id)));
+    // pilih otomatis tugas besar pertama yang sudah punya kelompok berisi mahasiswa
+    const siap = tugas.find((t) => opsi.some((o) => o.tugasBesarId === t.id && adaAnggota(o)));
+    if (siap) fields.course.value = String(siap.id);
     fillGroups();
+    await cekBentrok();
   }
 } catch (err) {
   createButton.disabled = true;

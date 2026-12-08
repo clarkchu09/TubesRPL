@@ -196,6 +196,31 @@
   background: #8b5cf6;
 }
 
+/* ---- Jadwal presentasi yang sudah dibuat (ditampilkan di matriks) ---- */
+.matrix-legend {
+  flex-wrap: wrap;
+}
+
+.legend-present::before,
+.matrix-cell--present {
+  background: #0d6e6e;
+}
+
+.legend-present-other::before,
+.matrix-cell--present-other {
+  background: #1d4ed8;
+}
+
+.matrix-cell-info {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 13px;
+  opacity: 0.9;
+  overflow-wrap: anywhere;
+}
+
 .create-schedule-content {
   position: relative;
   min-height: calc(100dvh - 94px);
@@ -427,6 +452,34 @@
 .create-schedule-button img {
   width: 11px;
   height: 11px;
+}
+
+.create-schedule-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- REQ-DSN-05: daftar bentrok di halaman Penjadwalan ---- */
+.schedule-conflict {
+  max-width: 1343px;
+  margin-top: 28px;
+  border-left: 4px solid #b3261e;
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #fef2f2;
+  color: #b3261e;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.schedule-conflict[hidden] {
+  display: none;
+}
+
+.schedule-conflict ul {
+  margin: 6px 0 0 18px;
+  list-style: disc;
 }
 
 @media (max-width: 860px) {

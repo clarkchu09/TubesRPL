@@ -32,6 +32,10 @@ const englishTranslations = {
   Nama: "Name",
   "+ Cari & tambah Mahasiswa": "+ Search & add Student",
   "Simpan perubahan": "Save changes",
+  "Anggota yang sudah tersimpan, termasuk Anda, tidak bisa dihapus. Hubungi dosen jika ada anggota yang perlu dikeluarkan.":
+    "Saved members, including you, cannot be removed. Contact your lecturer if a member needs to be removed.",
+  "Mahasiswa tidak boleh menghapus anggota kelompok, termasuk dirinya sendiri. Hubungi dosen untuk mengeluarkan anggota.":
+    "Students cannot remove group members, including themselves. Contact your lecturer to remove a member.",
   "Dashboard Dosen": "Lecturer Dashboard",
   "Kelola Kelompok": "Manage Groups",
   "Matriks Ketersediaan Waktu": "Availability Matrix",
@@ -58,6 +62,9 @@ const englishTranslations = {
   "Jadwal Ujian Bentrok": "Exam Schedule Conflict",
   "Mengajar Dosen": "Lecturer Teaching",
   "Dosen Mengawas": "Lecturer Invigilating",
+  "Presentasi Kelompok Ini": "This Group's Presentation",
+  "Presentasi Lain Bentrok": "Other Presentation Conflict",
+  "Presentasi Lain (Anggota / Dosen)": "Other Presentation (Member / Lecturer)",
   "Buat Jadwal": "Create Schedule",
   Tanggal: "Date",
   "Waktu Mulai": "Start Time",
@@ -72,6 +79,16 @@ const englishTranslations = {
   "Data Mahasiswa": "Student Data",
   "Data Dosen": "Lecturer Data",
   "Data Jadwal Mata Kuliah": "Course Schedule Data",
+  "Data Jadwal Ujian & Pengawas": "Exam & Invigilator Schedule Data",
+  "Kolom: kode_mk, kelas, hari, jam_mulai, jam_selesai, ruangan (opsional). Kelas baru: tambah nama_mk, semester, dosen.":
+    "Columns: kode_mk, kelas, hari, jam_mulai, jam_selesai, ruangan (optional). New class: add nama_mk, semester, dosen.",
+  "Kolom: kode_mk, kelas, jenis (UTS/UAS), tanggal, jam_mulai, jam_selesai, ruangan (opsional), pengawas (email/nama dosen, pisahkan dengan ;).":
+    "Columns: kode_mk, kelas, jenis (UTS/UAS), tanggal, jam_mulai, jam_selesai, ruangan (optional), pengawas (lecturer email/name, separate with ;).",
+  "Kolom: nama, email, npm, angkatan, program_studi, password (3 terakhir opsional). NPM/email yang sudah terdaftar diperbarui. Password kosong = tidak diganti.":
+    "Columns: nama, email, npm, angkatan, program_studi, password (last 3 optional). Registered NPM/email are updated. Empty password = unchanged.",
+  "Kolom: nama, email, nidn, tahun_kurikulum, program_studi, password (4 terakhir opsional). NIDN/email yang sudah terdaftar diperbarui. Password kosong = tidak diganti.":
+    "Columns: nama, email, nidn, tahun_kurikulum, program_studi, password (last 4 optional). Registered NIDN/email are updated. Empty password = unchanged.",
+  "Slot ini bentrok, pilih waktu lain:": "This slot conflicts, choose another time:",
   "Masukan file": "Upload file",
   Menampilkan: "Showing",
   dari: "of",
@@ -116,6 +133,18 @@ const englishTranslations = {
     "There are no groups with students yet, so nothing can be scheduled.",
   "Waktu selesai harus setelah waktu mulai.": "End time must be after start time.",
   "Lengkapi tanggal, kelompok, dan ruangan terlebih dahulu.": "Please complete the date, group, and room first.",
+  "Tugas besar ini belum memiliki kelompok. Buat slot kelompok di halaman Kelola Kelompok.":
+    "This final project has no groups yet. Create a group slot on the Manage Groups page.",
+  "Kelompok pada tugas besar ini belum berisi mahasiswa. Tambahkan anggota di halaman Kelola Kelompok.":
+    "The groups in this final project have no students yet. Add members on the Manage Groups page.",
+  "+ Buat Tugas Besar": "+ Create Final Project",
+  "Judul Tugas Besar": "Final Project Title",
+  Batal: "Cancel",
+  "Pilih kelas dan isi judul tugas besar.": "Choose a class and enter the final project title.",
+  "Anda belum mengampu kelas pada periode akademik aktif.": "You have no classes in the active academic period.",
+  "Tugas besar dengan judul ini sudah ada di kelas tersebut": "A final project with this title already exists in that class",
+  "Judul tugas besar maksimal 200 karakter": "The final project title may not exceed 200 characters",
+  "Kelas ini bukan milik Anda": "This class does not belong to you",
   "Kuota kelompok sudah penuh.": "The group quota is already full.",
   "Kuota tidak boleh lebih kecil dari jumlah anggota saat ini.": "The quota cannot be smaller than the current number of members.",
   "Mahasiswa sudah memiliki kelompok pada tugas besar ini.": "The student already has a group for this final project.",
@@ -134,8 +163,34 @@ const englishTranslations = {
   "Permintaan gagal.": "The request failed.",
 };
 
+// Kalimat bentrok jadwal dari backend (REQ-DSN-05), mis. "kuliah AIF7777 ... 09.00-11.00 (Bibii Andiani)".
+// Pesan gabungan berbentuk "Jadwal bentrok: <bagian>; <bagian>; ...".
+const conflictPrefixes = [
+  [/^Dosen mengawas ujian /, "Lecturer invigilating exam "],
+  [/^Dosen mengajar /, "Lecturer teaching "],
+  [/^Dosen presentasi /, "Lecturer at presentation "],
+  [/^kuliah /, "class "],
+  [/^ujian /, "exam "],
+  [/^presentasi /, "presentation "],
+];
+
+function translateConflictPart(part) {
+  const rule = conflictPrefixes.find(([pattern]) => pattern.test(part));
+  return part.replace(rule[0], rule[1]).replace(/ Kelas ([A-Z0-9]+)/g, " Class $1").replace(/ Kelompok (\d+)/g, " Group $1");
+}
+
+function translateConflict(value) {
+  if (!/\d{2}\.\d{2}-\d{2}\.\d{2}/.test(value)) return value;
+  const head = "Jadwal bentrok: ";
+  const body = value.startsWith(head) ? value.slice(head.length) : value;
+  const parts = body.split("; ");
+  if (!parts.every((p) => conflictPrefixes.some(([pattern]) => pattern.test(p)))) return value;
+  return (body === value ? "" : "Schedule conflict: ") + parts.map(translateConflictPart).join("; ");
+}
+
 function translate(value) {
   if (englishTranslations[value]) return englishTranslations[value];
+  if (translateConflict(value) !== value) return translateConflict(value);
   if (/^Semester \d+$/.test(value)) return value;
   if (/^Kelompok \d+$/.test(value)) return value.replace("Kelompok", "Group");
   if (/^Kelas [A-Z]$/.test(value)) return value.replace("Kelas", "Class");
