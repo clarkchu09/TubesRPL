@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kelola Kelompok | APJTPB</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@700&family=Nunito:wght@600&family=Nunito+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard-shared.css" />
+    <link rel="stylesheet" href="/css/mahasiswa.css" />
+    <link rel="stylesheet" href="/css/dosen-kelompok.css" />
+    <link rel="stylesheet" href="/css/dosen-jadwal.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body>
+    <div class="language-root">
+      <main class="dashboard-page lecturer-feature-page">
+      <header class="dashboard-header lecturer-header">
+        <button class="brand brand-button" data-nav="/dashboard/dosen" type="button">
+          <img alt="" src="/assets/features/manage_groups/7f1dc.svg"><span>APJTPB</span>
+        </button>
+        <nav aria-label="Navigasi dosen">
+          <button aria-label="Switch to English" class="language-toggle" data-action="toggle-lang" title="English" type="button">
+            <img alt="" class="language-icon" src="/assets/features/manage_groups/e1c1f.svg"><span>EN</span>
+          </button>
+          <select aria-label="Navigasi dosen mobile" class="mobile-lecturer-nav" data-change="nav-select">
+            <option value="/dashboard/dosen">Dashboard Dosen</option>
+            <option value="/dosen/kelola-kelompok" selected>Kelola Kelompok</option>
+            <option value="/dosen/matriks">Matriks Ketersediaan Waktu</option>
+            <option value="/dosen/penjadwalan">Penjadwalan Presentasi</option>
+          </select>
+          <button class="nav-link" data-nav="/dashboard/dosen" type="button">Dashboard Dosen</button>
+          <button aria-current="page" class="nav-link nav-link--active" data-nav="/dosen/kelola-kelompok" type="button">Kelola Kelompok</button>
+          <button class="nav-link" data-nav="/dosen/matriks" type="button">Matriks Ketersediaan Waktu</button>
+          <button class="nav-link" data-nav="/dosen/penjadwalan" type="button">Penjadwalan Presentasi</button>
+          <button class="nav-link nav-link--logout" data-action="logout" type="button">Keluar</button>
+        </nav>
+      </header>
+        <section class="manage-content">
+          <div class="manage-topline">
+            <h1>Kelola Kelompok</h1>
+            <label class="filter-card manage-course-filter">
+              <span>Nama Tugas Besar</span>
+              <!-- Pilihan tugas besar diisi oleh js/pages/dosen-kelola-kelompok.js -->
+              <select id="course-select" data-key="manage-course"></select>
+            </label>
+          </div>
+          <p class="form-message" id="page-message" aria-live="polite"></p>
+          <div class="manage-table-head">
+            <span>Kelompok</span><span>Daftar Mahasiswa (Terdaftar)</span><span>Kuota Anggota</span><span></span>
+          </div>
+          <!-- Kartu kelompok diisi oleh js/pages/dosen-kelola-kelompok.js memakai template di bawah -->
+          <div class="managed-groups" id="managed-groups"></div>
+          <button class="add-group-slot" id="add-group-slot" type="button">
+            <img alt="" src="/assets/features/manage_groups/eee2d.svg">Buat Slot Kelompok
+          </button>
+        </section>
+      </main>
+    </div>
+    <template id="tpl-managed-group">
+      <article class="managed-group">
+        <div class="managed-group-name">
+          <strong data-append="name"><i></i></strong>
+          <span data-f="filled"></span>
+        </div>
+        <div class="managed-members">
+          <select data-action="group-add" data-select="add">
+            <option value="" selected>+ Cari &amp; Tambah Mahasiswa</option>
+          </select>
+        </div>
+        <label class="quota-control">
+          <select data-action="group-quota" data-select="quota">
+            <option value="2">2 Orang</option>
+            <option value="3">3 Orang</option>
+            <option value="4">4 Orang</option>
+            <option value="5">5 Orang</option>
+            <option value="6">6 Orang</option>
+          </select>
+        </label>
+        <button class="managed-save" data-action="save-group" type="button"></button>
+      </article>
+    </template>
+    <template id="tpl-managed-member">
+      <div>
+        <img alt="" src="/assets/features/manage_groups/c7d85.svg">
+        <span data-f="name"></span>
+        <button data-action="remove-group-member" type="button">
+          <img alt="" src="/assets/features/manage_groups/49b2d.svg">
+        </button>
+      </div>
+    </template>
+    <script type="module" src="/js/pages/dosen-kelola-kelompok.js"></script>
+  </body>
+</html>
