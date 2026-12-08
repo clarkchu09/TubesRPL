@@ -127,6 +127,28 @@ public class KelompokRepository {
 		}
 	}
 
+	/**
+	 * Edit kelompok oleh MAHASISWA: hanya boleh menambah anggota.
+	 * Anggota yang sudah tersimpan (termasuk dirinya sendiri) tidak boleh dihapus;
+	 * mengeluarkan anggota hanya bisa dilakukan dosen lewat Kelola Kelompok (ubahAnggota).
+	 * daftarBaru = seluruh anggota setelah diedit (anggota lama + anggota tambahan).
+	 */
+	@Transactional
+	public void tambahAnggota(long kelompokId, List<Long> daftarBaru) {
+		LinkedHashSet<Long> baru = new LinkedHashSet<>(daftarBaru);
+		List<Long> lama = jdbc.query("SELECT mahasiswa_id FROM anggota_kelompok WHERE kelompok_id = ?",
+				(rs, i) -> rs.getLong(1), kelompokId);
+		if (!baru.containsAll(lama)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"Mahasiswa tidak boleh menghapus anggota kelompok, termasuk dirinya sendiri. Hubungi dosen untuk mengeluarkan anggota.");
+		}
+		for (Long id : baru) {
+			if (!lama.contains(id)) {
+				gabung(kelompokId, id);
+			}
+		}
+	}
+
 	public void tambahSlot(long tugasId) {
 		jdbc.update("""
 				INSERT INTO kelompok (tugas_besar_id, nomor)

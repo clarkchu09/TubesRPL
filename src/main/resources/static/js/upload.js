@@ -24,7 +24,10 @@ function loadXLSX() {
 
 async function readExcel(file) {
   const XLSX = await loadXLSX();
-  const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
+  // dateNF: sel bertipe tanggal di Excel dikirim sebagai "2026-12-15" (bukan "12/15/26" gaya Amerika),
+  //         dipakai import jadwal ujian.
+  // raw: isi file .csv dibaca apa adanya sebagai teks (mis. "05/12/2026" tidak ditebak sebagai 12 Mei).
+  const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", dateNF: "yyyy-mm-dd", raw: true });
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
   // raw:false = nilai diambil sebagai teks seperti yang tampil di Excel (jam "13:00", NPM tidak jadi angka ilmiah)
   const rows = XLSX.utils.sheet_to_json(sheet, { defval: "", raw: false });
@@ -44,13 +47,17 @@ export function initUploadPanel(section) {
   let error = "";
   let saved = false;
   let saving = false;
+  let summary = null; // { baru, diperbarui } dari server (import mahasiswa/dosen)
 
   function render() {
     const en = isEn();
     nameEl.textContent = result ? result.fileName : defaultName;
     infoEl.hidden = !result;
     infoEl.textContent = result
-      ? `${result.rows} ${en ? "rows" : "baris"} • ${result.columns.length} ${en ? "columns detected" : "kolom terdeteksi"}`
+      ? `${result.rows} ${en ? "rows" : "baris"} • ${result.columns.length} ${en ? "columns detected" : "kolom terdeteksi"}` +
+        (saved && summary
+          ? ` • ${summary.baru} ${en ? "new" : "baru"}, ${summary.diperbarui} ${en ? "updated" : "diperbarui"}`
+          : "")
       : "";
     errorEl.hidden = !error;
     errorEl.textContent = error;
@@ -63,6 +70,7 @@ export function initUploadPanel(section) {
     const file = input.files?.[0];
     if (!file) return;
     saved = false;
+    summary = null;
     try {
       result = await readExcel(file);
       error = "";
@@ -79,7 +87,8 @@ export function initUploadPanel(section) {
     error = "";
     render();
     try {
-      await api.post(`/api/admin/import/${kind}`, { namaFile: result.fileName, baris: result.data });
+      const res = await api.post(`/api/admin/import/${kind}`, { namaFile: result.fileName, baris: result.data });
+      summary = res && res.baru !== undefined ? res : null;
       saved = true;
     } catch (err) {
       error = err.message; // mis. "Baris data ke-3: kolom 'email' kosong"
