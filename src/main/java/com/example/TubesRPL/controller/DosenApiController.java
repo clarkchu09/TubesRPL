@@ -33,6 +33,9 @@ public class DosenApiController {
 	public record UbahKelompok(List<Long> mahasiswaIds, Integer kuota) {
 	}
 
+	public record BuatTugasBesar(Long kelasId, String judul) {
+	}
+
 	public record BuatJadwal(Long kelompokId, LocalDate tanggal, LocalTime jamMulai, LocalTime jamSelesai,
 			Long ruanganId) {
 	}
@@ -90,6 +93,34 @@ public class DosenApiController {
 		return dosen.tugasBesar(dosenId(request));
 	}
 
+	/** Kelas yang diampu dosen pada periode aktif, untuk form "Buat Tugas Besar". */
+	@GetMapping("/kelas")
+	public List<Map<String, Object>> kelas(HttpServletRequest request) {
+		return dosen.kelasDosen(dosenId(request));
+	}
+
+	@PostMapping("/tugas-besar")
+	public ResponseEntity<Map<String, Object>> buatTugasBesar(@RequestBody BuatTugasBesar b,
+			HttpServletRequest request) {
+		long id = dosenId(request);
+		String judul = b.judul() == null ? "" : b.judul().trim();
+		if (b.kelasId() == null || judul.isEmpty()) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pilih kelas dan isi judul tugas besar");
+		}
+		if (judul.length() > 200) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Judul tugas besar maksimal 200 karakter");
+		}
+		if (!dosen.kelasMilik(id, b.kelasId())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Kelas ini bukan milik Anda");
+		}
+		if (dosen.tugasAda(b.kelasId(), judul)) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT,
+					"Tugas besar dengan judul ini sudah ada di kelas tersebut");
+		}
+		long baru = dosen.tambahTugasBesar(b.kelasId(), judul);
+		return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", baru));
+	}
+
 	@GetMapping("/tugas-besar/{id}/kelompok")
 	public Map<String, Object> kelompok(@PathVariable long id, HttpServletRequest request) {
 		wajibTugasMilik(dosenId(request), id);
@@ -133,6 +164,23 @@ public class DosenApiController {
 		return dosen.matriks(kelompokId, senin);
 	}
 
+	/**
+	 * REQ-DSN-05: cek bentrok sebelum jadwal dibuat (dipanggil halaman penjadwalan setiap kali
+	 * tanggal/jam/kelompok diganti). Jawaban: {"bentrok": ["...", ...]}; daftar kosong = slot boleh dipakai.
+	 */
+	@GetMapping("/jadwal/cek")
+	public Map<String, Object> cekJadwal(@RequestParam long kelompokId,
+			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal,
+			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime jamMulai,
+			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime jamSelesai,
+			HttpServletRequest request) {
+		wajibKelompokMilik(dosenId(request), kelompokId);
+		if (!jamSelesai.isAfter(jamMulai)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Waktu selesai harus setelah waktu mulai");
+		}
+		return Map.of("bentrok", dosen.cekBentrok(kelompokId, tanggal, jamMulai, jamSelesai));
+	}
+
 	@PostMapping("/jadwal")
 	public ResponseEntity<Void> buatJadwal(@RequestBody BuatJadwal b, HttpServletRequest request) {
 		long id = dosenId(request);
@@ -144,6 +192,11 @@ public class DosenApiController {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Waktu selesai harus setelah waktu mulai");
 		}
 		wajibKelompokMilik(id, b.kelompokId());
+		// REQ-DSN-05: slot yang bentrok dengan jadwal anggota/dosen tidak boleh dipakai
+		List<String> bentrok = dosen.cekBentrok(b.kelompokId(), b.tanggal(), b.jamMulai(), b.jamSelesai());
+		if (!bentrok.isEmpty()) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Jadwal bentrok: " + String.join("; ", bentrok));
+		}
 		dosen.buatJadwal(id, b.kelompokId(), b.tanggal(), b.jamMulai(), b.jamSelesai(), b.ruanganId());
 		return ResponseEntity.noContent().build();
 	}

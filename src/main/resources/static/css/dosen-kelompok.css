@@ -470,3 +470,92 @@
     padding: 0 16px;
   }
 }
+
+/* ---- Buat Tugas Besar (Kelola Kelompok) ---- */
+.new-task {
+  margin-bottom: 18px;
+}
+
+.new-task-toggle,
+.new-task-save {
+  min-height: 37px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 24px;
+  background: #0d6e6e;
+  color: #fff;
+  cursor: pointer;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.new-task-cancel {
+  min-height: 37px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 24px;
+  background: #e5eeff;
+  color: #3e4948;
+  cursor: pointer;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.new-task-form {
+  display: flex;
+  max-width: 720px;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 5%);
+}
+
+.new-task-form[hidden] {
+  display: none;
+}
+
+.new-task-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #3e4948;
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.new-task-form select,
+.new-task-form input {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  outline: 0;
+  background: #eff4ff;
+  color: #0b1c30;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.new-task-form select:focus-visible,
+.new-task-form input:focus-visible {
+  outline: 3px solid rgb(13 110 110 / 24%);
+  outline-offset: 2px;
+}
+
+.new-task-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.new-task-save:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

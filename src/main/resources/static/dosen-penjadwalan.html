@@ -91,6 +91,11 @@
               <p><img alt="" src="/assets/features/create_schedule/d4b94.svg">Dipilih dari matriks ketersediaan waktu.</p>
             </aside>
           </div>
+          <!-- REQ-DSN-05: diisi js/pages/dosen-penjadwalan.js bila slot yang dipilih bentrok -->
+          <div class="schedule-conflict" id="schedule-conflict" aria-live="polite" hidden>
+            <strong>Slot ini bentrok, pilih waktu lain:</strong>
+            <ul id="schedule-conflict-list"></ul>
+          </div>
           <p class="form-message" id="page-message" aria-live="polite"></p>
           <button class="create-schedule-button" id="create-schedule" type="button">
             Buat Jadwal<img alt="" src="/assets/features/create_schedule/3f7ee.svg">

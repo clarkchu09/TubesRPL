@@ -1,4 +1,6 @@
-import { initPage, applyLanguage, cloneTpl, fill, pad2, requireRole, setMessage, emptyNote, isoLokal, seninMinggu, tambahHari, namaHari, tanggalPendek } from "../common.js";
+// Backend: GET /api/dosen/kelompok-opsi, GET /api/dosen/matriks?kelompokId=..&senin=..
+//          (slot: status tiap sel; info: detail jadwal presentasi bila sel itu "present"/"present-other")
+import { initPage, applyLanguage, cloneTpl, fill, pad2, isEn, requireRole, setMessage, emptyNote, isoLokal, seninMinggu, tambahHari, namaHari, tanggalPendek } from "../common.js";
 import { api } from "../api.js";
 
 await requireRole("dosen");
@@ -9,7 +11,22 @@ const labels = {
   exam: "Jadwal Ujian Bentrok",
   teach: "Mengajar Dosen",
   guard: "Dosen Mengawas",
+  present: "Presentasi Kelompok Ini",
+  "present-other": "Presentasi Lain Bentrok",
 };
+
+// Detail presentasi pada sel (data.info dari backend): baris kecil di sel + tooltip saat kursor diarahkan
+function addPresentationInfo(cell, info) {
+  const kelompok = `${isEn() ? "Group" : "Kelompok"} ${pad2(info.kelompok)}`;
+  const small = document.createElement("small");
+  small.className = "matrix-cell-info";
+  small.textContent = `${info.judul} – ${kelompok}`;
+  cell.append(small);
+  const terlibat = info.anggota.length
+    ? `${isEn() ? "Members" : "Anggota"}: ${info.anggota.join(", ")}`
+    : isEn() ? "Same lecturer" : "Dosen pengampu yang sama";
+  cell.title = [info.judul, kelompok, `${info.jam} WIB`, info.ruangan, terlibat].filter(Boolean).join("\n");
+}
 
 const matrix = document.getElementById("matrix");
 const groupSelect = document.getElementById("matrix-group");
@@ -37,13 +54,15 @@ function renderMatrix() {
   //baris jam dan sel ketersediaan
   data.jam.forEach((time, row) => {
     const rowEl = fill(cloneTpl("tpl-matrix-row"), { time });
-    for (const type of data.slot[row]) {
+    data.slot[row].forEach((type, col) => {
       const kind = type in labels ? type : "free";
       const cell = cloneTpl("tpl-matrix-cell");
       cell.classList.add(`matrix-cell--${kind}`);
       cell.textContent = labels[kind];
+      const info = data.info?.[row]?.[col];
+      if (info) addPresentationInfo(cell, info);
       rowEl.append(cell);
-    }
+    });
     matrix.append(rowEl);
   });
   applyLanguage(matrix);
@@ -79,7 +98,8 @@ nextButton.addEventListener("click", () => {
 document.addEventListener("apjtpb:languagechange", renderMatrix);
 
 try {
-  const opsi = await api.get("/api/dosen/kelompok-opsi");
+  // kelompok-opsi juga berisi kelompok kosong (untuk halaman penjadwalan); matriks hanya untuk kelompok berisi mahasiswa
+  const opsi = (await api.get("/api/dosen/kelompok-opsi")).filter((o) => o.anggota.length > 0);
   if (opsi.length === 0) {
     groupSelect.disabled = prevButton.disabled = nextButton.disabled = true;
     matrix.after(emptyNote("Belum ada kelompok yang berisi mahasiswa."));

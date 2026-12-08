@@ -52,6 +52,23 @@
             </label>
           </div>
           <p class="form-message" id="page-message" aria-live="polite"></p>
+          <div class="new-task">
+            <button class="new-task-toggle" id="new-task-toggle" type="button">+ Buat Tugas Besar</button>
+            <form class="new-task-form" id="new-task-form" hidden>
+              <label>
+                <span>Kelas</span>
+                <select id="new-task-class"></select>
+              </label>
+              <label>
+                <span>Judul Tugas Besar</span>
+                <input id="new-task-title" type="text" maxlength="200" autocomplete="off">
+              </label>
+              <div class="new-task-actions">
+                <button class="new-task-save" id="new-task-save" type="submit">Simpan</button>
+                <button class="new-task-cancel" id="new-task-cancel" type="button">Batal</button>
+              </div>
+            </form>
+          </div>
           <div class="manage-table-head">
             <span>Kelompok</span><span>Daftar Mahasiswa (Terdaftar)</span><span>Kuota Anggota</span><span></span>
           </div>
