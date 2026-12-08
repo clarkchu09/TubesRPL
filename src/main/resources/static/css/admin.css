@@ -34,6 +34,15 @@
   line-height: 24px;
 }
 
+/* keterangan kolom file di bawah judul upload (halaman Pengelolaan Jadwal) */
+.upload-section .upload-hint {
+  margin: -10px 0 14px;
+  color: #6b7280;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .upload-dropzone {
   display: flex;
   min-height: 190px;

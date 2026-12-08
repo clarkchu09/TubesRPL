@@ -36,6 +36,20 @@
           <h1>Pengelolaan Jadwal</h1>
           <section class="upload-section" data-kind="jadwal">
             <h2>Data Jadwal Mata Kuliah</h2>
+            <p class="upload-hint">Kolom: kode_mk, kelas, hari, jam_mulai, jam_selesai, ruangan (opsional). Kelas baru: tambah nama_mk, semester, dosen.</p>
+            <label class="upload-dropzone">
+              <input accept=".xlsx,.xls,.csv" type="file">
+              <img alt="" src="/assets/features/admin_schedule/91823.svg">
+              <strong data-file-name>Masukan file</strong>
+              <span data-file-info hidden></span>
+              <span data-file-error hidden></span>
+            </label>
+            <button data-save disabled type="button">Simpan</button>
+          </section>
+          <!-- Jadwal ujian + pengawas: POST /api/admin/import/ujian (js/upload.js) -->
+          <section class="upload-section" data-kind="ujian">
+            <h2>Data Jadwal Ujian &amp; Pengawas</h2>
+            <p class="upload-hint">Kolom: kode_mk, kelas, jenis (UTS/UAS), tanggal, jam_mulai, jam_selesai, ruangan (opsional), pengawas (email/nama dosen, pisahkan dengan ;).</p>
             <label class="upload-dropzone">
               <input accept=".xlsx,.xls,.csv" type="file">
               <img alt="" src="/assets/features/admin_schedule/91823.svg">

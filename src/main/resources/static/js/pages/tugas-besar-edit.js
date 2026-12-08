@@ -4,6 +4,8 @@
 // URL: /tugas-besar/edit?task=<id tugas besar>&group=<id kelompok>
 // Backend: GET /api/mahasiswa/tugas-besar, GET /api/mahasiswa/tugas-besar/{id}/kelompok,
 //          PUT /api/mahasiswa/kelompok/{id}/anggota
+// Aturan: mahasiswa hanya boleh MENAMBAH anggota. Anggota yang sudah tersimpan (termasuk dirinya
+// sendiri) tidak punya tombol hapus dan juga ditolak backend; mengeluarkan anggota hanya oleh dosen.
 // =====================================================================
 import { initPage, applyLanguage, cloneTpl, fill, keepFocus, navigate, requireRole, setMessage, showError } from "../common.js";
 import { api } from "../api.js";
@@ -22,7 +24,8 @@ const saveButton = document.getElementById("save-edit");
 
 let group = null;
 let draft = []; // anggota sementara [{ id, label }] sebelum "Simpan perubahan"
-let candidates = []; // semua mahasiswa yang boleh dipilih: yang belum berkelompok + anggota saat ini
+let candidates = []; // mahasiswa yang belum berkelompok (boleh ditambahkan)
+let saved = new Set(); // id anggota yang sudah tersimpan: tidak boleh dihapus mahasiswa (termasuk dirinya)
 
 function renderMembers() {
   const addable = candidates.filter((c) => !draft.some((d) => d.id === c.id));
@@ -39,6 +42,12 @@ function renderMembers() {
     ...draft.map((m, index) => {
       const row = fill(cloneTpl("tpl-member-row"), { name: m.label });
       const remove = row.querySelector("button");
+      if (saved.has(m.id)) {
+        // anggota lama dikunci: hanya dosen yang bisa mengeluarkannya
+        remove.remove();
+        row.classList.add("member-row--saved");
+        return row;
+      }
       remove.setAttribute("aria-label", `Hapus ${m.label}`);
       remove.dataset.index = index;
       return row;
@@ -56,7 +65,9 @@ addSelect.addEventListener("change", () => {
 list.addEventListener("click", (event) => {
   const remove = event.target.closest("button[data-index]");
   if (!remove) return;
-  draft.splice(Number(remove.dataset.index), 1);
+  const index = Number(remove.dataset.index);
+  if (saved.has(draft[index]?.id)) return; // anggota tersimpan tidak bisa dihapus
+  draft.splice(index, 1);
   renderMembers();
 });
 
@@ -85,7 +96,8 @@ try {
   document.getElementById("task-title").textContent = task.judul;
   document.getElementById("task-course").textContent = `${task.kode} • ${task.nama}`;
   draft = group.anggota.map((a) => ({ ...a }));
-  candidates = [...detail.tersedia, ...group.anggota].sort((a, b) => a.label.localeCompare(b.label));
+  saved = new Set(group.anggota.map((a) => a.id));
+  candidates = [...detail.tersedia].sort((a, b) => a.label.localeCompare(b.label));
   renderMembers();
 } catch (err) {
   showError(document.querySelector(".edit-content"), err);

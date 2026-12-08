@@ -573,6 +573,16 @@
   background-size: 29px 29px;
 }
 
+/* keterangan: anggota tersimpan tidak bisa dihapus mahasiswa */
+.member-hint {
+  max-width: 587px;
+  margin-top: 6px;
+  color: #6b7280;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+}
+
 .member-list {
   display: grid;
   width: 587px;

@@ -33,7 +33,7 @@ public class AdminApiController {
 	public Map<String, Object> impor(@PathVariable String jenis, @RequestBody ImportRequest body,
 			HttpServletRequest request) {
 		SessionUser admin = Sesi.wajib(request, "admin");
-		if (!List.of("mahasiswa", "dosen", "jadwal").contains(jenis)) {
+		if (!List.of("mahasiswa", "dosen", "jadwal", "ujian").contains(jenis)) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Jenis import tidak dikenal");
 		}
 		if (body.baris() == null || body.baris().isEmpty()) {
@@ -43,16 +43,24 @@ public class AdminApiController {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Maksimal " + MAKS_BARIS + " baris per file");
 		}
 		String namaFile = body.namaFile() == null ? "(tanpa nama)" : body.namaFile();
+		// enum jenis_import di database hanya punya mahasiswa/dosen/jadwal; import jadwal ujian dicatat
+		// sebagai "jadwal" (dengan penanda di nama file) supaya tidak perlu mengubah skema database
+		String jenisRiwayat = jenis.equals("ujian") ? "jadwal" : jenis;
+		String namaRiwayat = jenis.equals("ujian") ? "[ujian] " + namaFile : namaFile;
 		try {
-			int n = switch (jenis) {
-				case "mahasiswa" -> imp.mahasiswa(body.baris());
-				case "dosen" -> imp.dosen(body.baris());
-				default -> imp.jadwal(body.baris());
-			};
-			imp.catat(jenis, namaFile, n, "berhasil", null, admin.penggunaId());
+			// mahasiswa/dosen: data yang sudah terdaftar diperbarui, jadi dilaporkan jumlah baru & diperbarui
+			if (jenis.equals("mahasiswa") || jenis.equals("dosen")) {
+				ImportRepository.Hasil h = jenis.equals("mahasiswa") ? imp.mahasiswa(body.baris())
+						: imp.dosen(body.baris());
+				imp.catat(jenisRiwayat, namaRiwayat, h.total(), "berhasil",
+						h.baru() + " baru, " + h.diperbarui() + " diperbarui", admin.penggunaId());
+				return Map.of("jumlah", h.total(), "baru", h.baru(), "diperbarui", h.diperbarui());
+			}
+			int n = jenis.equals("ujian") ? imp.ujian(body.baris()) : imp.jadwal(body.baris());
+			imp.catat(jenisRiwayat, namaRiwayat, n, "berhasil", null, admin.penggunaId());
 			return Map.of("jumlah", n);
 		} catch (ResponseStatusException e) {
-			imp.catat(jenis, namaFile, 0, "gagal", e.getReason(), admin.penggunaId());
+			imp.catat(jenisRiwayat, namaRiwayat, 0, "gagal", e.getReason(), admin.penggunaId());
 			throw e;
 		}
 	}

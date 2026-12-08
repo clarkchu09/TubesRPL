@@ -102,7 +102,8 @@ public class MahasiswaApiController {
 		if (!kel.adaAnggota(id, profil(request))) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Hanya anggota kelompok yang boleh mengubahnya");
 		}
-		kel.ubahAnggota(id, body.mahasiswaIds() == null ? List.of() : body.mahasiswaIds(), null);
+		// mahasiswa hanya boleh menambah anggota; anggota lama (termasuk dirinya) tidak bisa dihapus
+		kel.tambahAnggota(id, body.mahasiswaIds() == null ? List.of() : body.mahasiswaIds());
 		return ResponseEntity.noContent().build();
 	}
 }
