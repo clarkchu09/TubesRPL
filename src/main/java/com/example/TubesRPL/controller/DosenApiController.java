@@ -87,13 +87,13 @@ public class DosenApiController {
 		return hasil;
 	}
 
-	// ---------- Kelola Kelompok ----------
+	// Kelola kelompok
 	@GetMapping("/tugas-besar")
 	public List<Map<String, Object>> tugasBesar(HttpServletRequest request) {
 		return dosen.tugasBesar(dosenId(request));
 	}
 
-	/** Kelas yang diampu dosen pada periode aktif, untuk form "Buat Tugas Besar". */
+	// untuk form "Buat Tugas Besar".
 	@GetMapping("/kelas")
 	public List<Map<String, Object>> kelas(HttpServletRequest request) {
 		return dosen.kelasDosen(dosenId(request));
@@ -145,7 +145,7 @@ public class DosenApiController {
 		return ResponseEntity.noContent().build();
 	}
 
-	// ---------- Matriks & Penjadwalan ----------
+	// Matriks & Penjadwalan
 	@GetMapping("/kelompok-opsi")
 	public List<Map<String, Object>> opsiKelompok(HttpServletRequest request) {
 		return dosen.opsiKelompok(dosenId(request));
@@ -164,10 +164,7 @@ public class DosenApiController {
 		return dosen.matriks(kelompokId, senin);
 	}
 
-	/**
-	 * REQ-DSN-05: cek bentrok sebelum jadwal dibuat (dipanggil halaman penjadwalan setiap kali
-	 * tanggal/jam/kelompok diganti). Jawaban: {"bentrok": ["...", ...]}; daftar kosong = slot boleh dipakai.
-	 */
+	//Cek bentrok
 	@GetMapping("/jadwal/cek")
 	public Map<String, Object> cekJadwal(@RequestParam long kelompokId,
 			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal,
@@ -192,7 +189,7 @@ public class DosenApiController {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Waktu selesai harus setelah waktu mulai");
 		}
 		wajibKelompokMilik(id, b.kelompokId());
-		// REQ-DSN-05: slot yang bentrok dengan jadwal anggota/dosen tidak boleh dipakai
+		// kalo bentrok tidak boleh dipakai
 		List<String> bentrok = dosen.cekBentrok(b.kelompokId(), b.tanggal(), b.jamMulai(), b.jamSelesai());
 		if (!bentrok.isEmpty()) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "Jadwal bentrok: " + String.join("; ", bentrok));

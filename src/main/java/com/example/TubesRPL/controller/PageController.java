@@ -54,7 +54,7 @@ public class PageController {
 		return "forward:/dosen-penjadwalan.html";
 	}
 
-	// ---------- Admin ----------
+	// admin
 	@GetMapping("/admin/data")
 	public String adminData() {
 		return "forward:/admin-data.html";

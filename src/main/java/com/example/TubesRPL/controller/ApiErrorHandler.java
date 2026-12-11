@@ -8,21 +8,18 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
-/**
- * Semua error API dikembalikan sebagai JSON {"message": "..."} supaya front-end (js/api.js)
- * selalu bisa menampilkan pesannya.
- */
+
 @RestControllerAdvice
 public class ApiErrorHandler {
 
-	/** Error yang sengaja dilempar controller/repository (400, 401, 403, 404, ...). */
+	// Error yang dilempar controller/repository 
 	@ExceptionHandler(ResponseStatusException.class)
 	public ResponseEntity<Map<String, String>> status(ResponseStatusException e) {
 		String pesan = e.getReason() == null ? "Permintaan gagal." : e.getReason();
 		return ResponseEntity.status(e.getStatusCode()).body(Map.of("message", pesan));
 	}
 
-	/** Aturan di database yang dilanggar (kuota penuh, ruangan bentrok, sudah punya kelompok, dst). */
+	// Aturan database yang dilanggar 
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<Map<String, String>> basisData(DataIntegrityViolationException e) {
 		String detail = e.getMostSpecificCause().getMessage();

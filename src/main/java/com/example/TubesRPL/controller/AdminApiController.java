@@ -43,12 +43,11 @@ public class AdminApiController {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Maksimal " + MAKS_BARIS + " baris per file");
 		}
 		String namaFile = body.namaFile() == null ? "(tanpa nama)" : body.namaFile();
-		// enum jenis_import di database hanya punya mahasiswa/dosen/jadwal; import jadwal ujian dicatat
-		// sebagai "jadwal" (dengan penanda di nama file) supaya tidak perlu mengubah skema database
+	
 		String jenisRiwayat = jenis.equals("ujian") ? "jadwal" : jenis;
 		String namaRiwayat = jenis.equals("ujian") ? "[ujian] " + namaFile : namaFile;
 		try {
-			// mahasiswa/dosen: data yang sudah terdaftar diperbarui, jadi dilaporkan jumlah baru & diperbarui
+			// data yang sudah terdaftar diperbarui, jadi dilaporkan jumlah baru & diperbarui
 			if (jenis.equals("mahasiswa") || jenis.equals("dosen")) {
 				ImportRepository.Hasil h = jenis.equals("mahasiswa") ? imp.mahasiswa(body.baris())
 						: imp.dosen(body.baris());

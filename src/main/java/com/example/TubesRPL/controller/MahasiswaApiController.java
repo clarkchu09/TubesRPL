@@ -41,7 +41,7 @@ public class MahasiswaApiController {
 		this.kel = kel;
 	}
 
-	/** id mahasiswa dari sesi (BUKAN dari request, supaya tidak bisa dipalsukan). */
+	
 	private long profil(HttpServletRequest request) {
 		SessionUser user = Sesi.wajib(request, "mahasiswa");
 		if (user.profilId() == null) {
@@ -59,7 +59,7 @@ public class MahasiswaApiController {
 		return hasil;
 	}
 
-	// ---------- Isi Jadwal ----------
+	// Isi Jadwal
 	@GetMapping("/kelas")
 	public List<Map<String, Object>> kelas(@RequestParam int semester, HttpServletRequest request) {
 		return mhs.kelasSemester(profil(request), semester);
@@ -71,7 +71,7 @@ public class MahasiswaApiController {
 		return ResponseEntity.noContent().build();
 	}
 
-	// ---------- Isi Tugas Besar ----------
+	// Isi Tugas Besar 
 	@GetMapping("/tugas-besar")
 	public List<Map<String, Object>> daftarTugas(HttpServletRequest request) {
 		return mhs.daftarTugasBesar(profil(request));
@@ -102,7 +102,7 @@ public class MahasiswaApiController {
 		if (!kel.adaAnggota(id, profil(request))) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Hanya anggota kelompok yang boleh mengubahnya");
 		}
-		// mahasiswa hanya boleh menambah anggota; anggota lama (termasuk dirinya) tidak bisa dihapus
+		// mahasiswa cuma boleh menambah anggota, tidak bs hapus
 		kel.tambahAnggota(id, body.mahasiswaIds() == null ? List.of() : body.mahasiswaIds());
 		return ResponseEntity.noContent().build();
 	}
