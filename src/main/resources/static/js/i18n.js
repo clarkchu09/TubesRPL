@@ -1,6 +1,4 @@
-// Terjemahan Indonesia -> Inggris. Teks pada halaman diterjemahkan setelah halaman dimuat
-// (dan setiap kali bagian dinamisnya digambar ulang). Teks asli (Indonesia) diingat,
-// jadi tombol ID/EN bisa bolak-balik tanpa memuat ulang halaman.
+// Terjemahan Indonesia -> Inggris
 
 const englishTranslations = {
   "Login ke Akun Anda": "Login to Your Account",
@@ -163,8 +161,7 @@ const englishTranslations = {
   "Permintaan gagal.": "The request failed.",
 };
 
-// Kalimat bentrok jadwal dari backend (REQ-DSN-05), mis. "kuliah AIF7777 ... 09.00-11.00 (Bibii Andiani)".
-// Pesan gabungan berbentuk "Jadwal bentrok: <bagian>; <bagian>; ...".
+
 const conflictPrefixes = [
   [/^Dosen mengawas ujian /, "Lecturer invigilating exam "],
   [/^Dosen mengajar /, "Lecturer teaching "],
@@ -225,11 +222,9 @@ function splitIntoLines(text, count) {
   return Array.from({ length: count }, (_, i) => words.slice(i * per, (i + 1) * per).join(" "));
 }
 
-// Teks asli (Indonesia) tiap text node / placeholder yang pernah diterjemahkan.
-// "shown" = teks hasil terjemahan; dipakai untuk memastikan kita hanya memulihkan
-// node yang belum diubah oleh kode lain.
-const originalText = new WeakMap(); // Text node -> { original, shown }
-const originalPlaceholder = new WeakMap(); // <input> -> { original, shown }
+
+const originalText = new WeakMap(); 
+const originalPlaceholder = new WeakMap(); 
 
 function setText(node, value, done) {
   const known = originalText.get(node);
@@ -256,7 +251,7 @@ function translateLineBrokenGroups(root, done) {
     const translated = translate(joined);
     if (translated === joined) continue;
     const parts = splitIntoLines(translated, lines.length);
-    // jangan diterjemahkan lagi per-node (mis. "Data" -> "records")
+    // jangan diterjemahkan lagi per-node 
     lines.forEach((n, i) => setText(n, parts[i] ?? "", done));
   }
 }

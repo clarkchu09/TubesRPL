@@ -127,12 +127,7 @@ public class KelompokRepository {
 		}
 	}
 
-	/**
-	 * Edit kelompok oleh MAHASISWA: hanya boleh menambah anggota.
-	 * Anggota yang sudah tersimpan (termasuk dirinya sendiri) tidak boleh dihapus;
-	 * mengeluarkan anggota hanya bisa dilakukan dosen lewat Kelola Kelompok (ubahAnggota).
-	 * daftarBaru = seluruh anggota setelah diedit (anggota lama + anggota tambahan).
-	 */
+	
 	@Transactional
 	public void tambahAnggota(long kelompokId, List<Long> daftarBaru) {
 		LinkedHashSet<Long> baru = new LinkedHashSet<>(daftarBaru);

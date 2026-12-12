@@ -30,7 +30,7 @@ public class PenggunaRepository {
 		return hasil.stream().findFirst();
 	}
 
-	/** id di tabel mahasiswa / dosen untuk pengguna ini; null untuk admin. */
+	
 	public Long cariProfilId(String peran, long penggunaId) {
 		String tabel = switch (peran) {
 			case "mahasiswa" -> "mahasiswa";
@@ -40,7 +40,7 @@ public class PenggunaRepository {
 		if (tabel == null) {
 			return null;
 		}
-		// nama tabel berasal dari switch di atas (bukan input pengguna)
+		// nama tabel berasal dari switch di atas
 		List<Long> ids = jdbc.query("SELECT id FROM " + tabel + " WHERE pengguna_id = ?",
 				(rs, i) -> rs.getLong(1), penggunaId);
 		return ids.isEmpty() ? null : ids.get(0);

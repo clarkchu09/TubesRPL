@@ -40,7 +40,7 @@ public class MahasiswaRepository {
 		}, mhsId, semester);
 	}
 
-	/** Ganti pilihan kelas pada satu semester (hapus lalu simpan ulang, satu transaksi). */
+	
 	@Transactional
 	public void simpanKelas(long mhsId, int semester, List<Long> kelasIds) {
 		jdbc.update("""

@@ -1,9 +1,3 @@
-// =====================================================================
-// HALAMAN: Isi Jadwal Mahasiswa / pilih mata kuliah (jadwal-mahasiswa.html)
-// Pemilik: Jamie
-// URL: /jadwal/mahasiswa
-// Backend: GET /api/mahasiswa/kelas?semester=N  dan  PUT /api/mahasiswa/kelas
-// =====================================================================
 import { initPage, applyLanguage, cloneTpl, fill, navigate, requireRole, setMessage, emptyNote } from "../common.js";
 import { api } from "../api.js";
 
@@ -15,7 +9,7 @@ const message = document.getElementById("page-message");
 const saveButton = document.getElementById("save-courses");
 
 const loaded = new Map(); // semester -> daftar kelas dari backend
-const drafts = new Map(); // semester -> Set id kelas yang dicentang (sementara, sebelum "Simpan Jadwal")
+const drafts = new Map(); // semester -> Set id kelas yang dicentang 
 let semester = semesterSelect.value;
 
 const namaKelas = (k) => (/^kelas\s/i.test(k) ? k : `Kelas ${k}`);
@@ -59,7 +53,7 @@ saveButton.addEventListener("click", async () => {
   saveButton.disabled = true;
   setMessage(message, "");
   try {
-    // simpan semua semester yang sudah dibuka (pilihan semester lain tidak hilang)
+    // simpan semua semester yang sudah dibuka 
     for (const [sem, set] of drafts) {
       await api.put("/api/mahasiswa/kelas", { semester: Number(sem), kelasIds: [...set] });
     }

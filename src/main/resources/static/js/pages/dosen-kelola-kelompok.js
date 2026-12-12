@@ -1,14 +1,3 @@
-// =====================================================================
-// HALAMAN: Kelola Kelompok (dosen) (dosen-kelola-kelompok.html)
-// Pemilik: Roy
-// URL: /dosen/kelola-kelompok
-// Backend: GET /api/dosen/tugas-besar
-//          POST /api/dosen/tugas-besar                     (buat tugas besar baru untuk satu kelas)
-//          GET /api/dosen/kelas                            (kelas yang diampu, untuk form buat tugas besar)
-//          GET/POST /api/dosen/tugas-besar/{id}/kelompok   (POST = buat slot kelompok baru)
-//          PUT /api/dosen/kelompok/{id}                    (simpan anggota + kuota)
-// Perubahan anggota/kuota baru masuk database setelah tombol "Simpan" di kelompok itu ditekan.
-// =====================================================================
 import { initPage, applyLanguage, cloneTpl, fill, pad2, keepFocus, requireRole, setMessage, emptyNote } from "../common.js";
 import { api } from "../api.js";
 
@@ -25,18 +14,18 @@ const newTaskTitle = document.getElementById("new-task-title");
 const newTaskSave = document.getElementById("new-task-save");
 const newTaskCancel = document.getElementById("new-task-cancel");
 
-let groups = []; // { id, nomor, kuota, members: [{id,label}], dirty, saved }
-let tersedia = []; // mahasiswa yang belum punya kelompok di tugas besar ini (menurut database)
+let groups = []; // { id, nomor, kuota, members
+let tersedia = []; // mahasiswa yang belum punya kelompok di tugas besar 
 
 const findGroup = (el) => groups.find((g) => g.id === Number(el.closest("article").dataset.id));
 
-// Gabungkan data terbaru dari backend. Kelompok yang sedang diedit (dirty) dibiarkan agar editan tidak hilang.
+
 function applyServer(resp, keepDirty) {
   const old = new Map(groups.map((g) => [g.id, g]));
   groups = resp.kelompok.map((k) => {
     const o = old.get(k.id);
     if (keepDirty && o?.dirty) return o;
-    // kelompok yang tidak sedang diedit: pakai data terbaru dari backend, tanda "Tersimpan" tetap dipertahankan
+    // kelompok yang tidak sedang diedit
     return { id: k.id, nomor: k.nomor, kuota: k.kuota, members: k.anggota.map((a) => ({ ...a })), dirty: false, saved: keepDirty && !!o?.saved };
   });
   tersedia = resp.tersedia;
@@ -52,7 +41,7 @@ function buildGroup(g) {
     filled: `${g.members.length} / ${g.kuota} Anggota Terisi`,
   });
 
-  // dropdown tambah anggota: hanya mahasiswa yang belum masuk kelompok mana pun
+  // dropdown tambah anggota
   const used = new Set(groups.flatMap((cg) => cg.members.map((m) => m.id)));
   const addSelect = card.querySelector('[data-select="add"]');
   addSelect.dataset.key = `group-add-${g.id}`;
@@ -166,7 +155,7 @@ addSlotButton.addEventListener("click", async () => {
 
 taskSelect.addEventListener("change", loadGroups);
 
-// Isi pilihan tugas besar. selectId (opsional): tugas besar yang langsung dipilih, mis. yang baru dibuat.
+// Isi pilihan tugas besar
 async function loadTasks(selectId) {
   const tasks = await api.get("/api/dosen/tugas-besar");
   const none = tasks.length === 0;
@@ -183,10 +172,10 @@ async function loadTasks(selectId) {
   await loadGroups();
 }
 
-// ---------- Buat Tugas Besar ----------
+// Buat Tugas Besar
 let kelasDosen = []; // [{ id, kode, nama, kelas }]
 
-// Judul disarankan otomatis selama belum diubah dosen (data-auto="1")
+
 function suggestTitle() {
   if (newTaskTitle.value && newTaskTitle.dataset.auto !== "1") return;
   const k = kelasDosen.find((x) => String(x.id) === newTaskClass.value);
