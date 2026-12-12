@@ -1,9 +1,3 @@
-// =====================================================================
-// HALAMAN LOGIN (login.html)
-// Pemilik: Bryan
-// URL: /login/mahasiswa, /login/dosen, dan / (admin)
-// Login memanggil POST /api/login; sesi disimpan backend lewat cookie.
-// =====================================================================
 import { initPage, applyLanguage, navigate, HOME } from "../common.js";
 import { api } from "../api.js";
 
@@ -13,7 +7,7 @@ function roleFromPath(pathname) {
   return "admin";
 }
 
-// "student" | "lecturer" | "admin" -> nilai yang dikirim ke backend (AuthController menerjemahkannya)
+
 const role = roleFromPath(window.location.pathname);
 
 // tandai peran yang sedang dipilih

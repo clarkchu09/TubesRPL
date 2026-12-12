@@ -1,10 +1,3 @@
-// =====================================================================
-// HALAMAN: Dashboard Dosen (dashboard-dosen.html)
-// Pemilik: Roy
-// URL: /dashboard/dosen
-// Data dari backend: GET /api/dosen/dashboard?page=N (paginasi dilakukan backend)
-// Markup baris tabel & tombol halaman ada di <template> pada HTML.
-// =====================================================================
 import { initPage, applyLanguage, cloneTpl, fill, pad2, requireRole, initials, formatTanggal, formatWaktu, showError } from "../common.js";
 import { api } from "../api.js";
 

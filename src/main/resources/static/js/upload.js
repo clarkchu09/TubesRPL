@@ -1,14 +1,7 @@
-// =====================================================================
-// IMPORT EXCEL (dipakai halaman Admin: Pengelolaan Data & Pengelolaan Jadwal)
-// Pemilik: Alfon
-// Cara pakai: initUploadPanel(document.querySelector(".upload-section"))
-// Tiap <section class="upload-section"> punya data-kind="mahasiswa" | "dosen" | "jadwal"
-// dan tombol Simpan mengirimnya ke POST /api/admin/import/{kind}.
-// =====================================================================
 import { applyLanguage, isEn } from "./common.js";
 import { api } from "./api.js";
 
-// ---------- Excel (SheetJS dimuat saat dibutuhkan) ----------
+// Excel
 let xlsxPromise;
 function loadXLSX() {
   xlsxPromise ??= new Promise((resolve, reject) => {
@@ -24,12 +17,9 @@ function loadXLSX() {
 
 async function readExcel(file) {
   const XLSX = await loadXLSX();
-  // dateNF: sel bertipe tanggal di Excel dikirim sebagai "2026-12-15" (bukan "12/15/26" gaya Amerika),
-  //         dipakai import jadwal ujian.
-  // raw: isi file .csv dibaca apa adanya sebagai teks (mis. "05/12/2026" tidak ditebak sebagai 12 Mei).
   const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", dateNF: "yyyy-mm-dd", raw: true });
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  // raw:false = nilai diambil sebagai teks seperti yang tampil di Excel (jam "13:00", NPM tidak jadi angka ilmiah)
+  
   const rows = XLSX.utils.sheet_to_json(sheet, { defval: "", raw: false });
   return { fileName: file.name, rows: rows.length, columns: rows[0] ? Object.keys(rows[0]) : [], data: rows };
 }
@@ -91,12 +81,12 @@ export function initUploadPanel(section) {
       summary = res && res.baru !== undefined ? res : null;
       saved = true;
     } catch (err) {
-      error = err.message; // mis. "Baris data ke-3: kolom 'email' kosong"
+      error = err.message; 
     }
     saving = false;
     render();
   });
 
-  // teks info dibuat oleh JS, jadi perlu dibuat ulang saat bahasa diganti
+  // teks info dibuat oleh JS, perlu dibuat ulang saat bahasa diganti
   document.addEventListener("apjtpb:languagechange", render);
 }

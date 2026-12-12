@@ -1,9 +1,3 @@
-// =====================================================================
-// PEMANGGIL API BACKEND (fetch ke /api/...)
-// Dipakai semua halaman lewat: import { api } from "../api.js";
-//   api.get(url) / api.post(url, body) / api.put(url, body) / api.del(url)
-// Kalau gagal, melempar ApiError (ada .status dan .message siap tampil).
-// =====================================================================
 export class ApiError extends Error {
   constructor(status, message) {
     super(message);
@@ -12,7 +6,7 @@ export class ApiError extends Error {
   }
 }
 
-// Dipanggil saat backend membalas 401 (sesi habis). Diatur oleh requireRole() di common.js.
+
 let onUnauthorized = () => {};
 export function setUnauthorizedHandler(fn) {
   onUnauthorized = fn;
@@ -44,7 +38,7 @@ async function request(method, url, body, opts = {}) {
     try {
       payload = await res.json();
     } catch {
-      /* body kosong / bukan JSON */
+      
     }
   }
 

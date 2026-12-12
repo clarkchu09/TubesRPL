@@ -20,7 +20,7 @@ import org.springframework.stereotype.Repository;
 public class DosenRepository {
 
 	private final JdbcTemplate jdbc;
-	/** Untuk query dengan parameter bernama (:tgl, :mulai, ...) yang dipakai berkali-kali. */
+	// Untuk query dengan parameter yang dipakai berkali-kali.
 	private final NamedParameterJdbcTemplate named;
 
 	public DosenRepository(JdbcTemplate jdbc) {
@@ -51,7 +51,7 @@ public class DosenRepository {
 		}, dosenId);
 	}
 
-	/** Kelas yang diampu dosen pada periode aktif (pilihan kelas saat membuat tugas besar). */
+	// Kelas dosen pada periode aktif
 	public List<Map<String, Object>> kelasDosen(long dosenId) {
 		return jdbc.query("""
 				SELECT kk.id, mk.kode, mk.nama, kk.nama_kelas
@@ -69,7 +69,7 @@ public class DosenRepository {
 		}, dosenId);
 	}
 
-	/** Kelas ini diampu dosen tersebut dan termasuk periode aktif? */
+	
 	public boolean kelasMilik(long dosenId, long kelasId) {
 		return ada("""
 				SELECT count(*) FROM kelas_kuliah
@@ -77,12 +77,12 @@ public class DosenRepository {
 				""", kelasId, dosenId);
 	}
 
-	/** Sudah ada tugas besar dengan judul yang sama (huruf besar/kecil diabaikan) di kelas ini? */
+	
 	public boolean tugasAda(long kelasId, String judul) {
 		return ada("SELECT count(*) FROM tugas_besar WHERE kelas_id = ? AND lower(judul) = lower(?)", kelasId, judul);
 	}
 
-	/** Buat tugas besar baru untuk satu kelas; mengembalikan id-nya. */
+
 	public long tambahTugasBesar(long kelasId, String judul) {
 		Long id = jdbc.queryForObject("INSERT INTO tugas_besar (kelas_id, judul) VALUES (?, ?) RETURNING id", Long.class,
 				kelasId, judul);
@@ -105,11 +105,7 @@ public class DosenRepository {
 				""", kelompokId, dosenId);
 	}
 
-	/**
-	 * Semua kelompok milik dosen pada periode aktif, untuk dropdown matriks & penjadwalan.
-	 * Kelompok yang belum berisi mahasiswa ikut dikirim (anggota = []), supaya tugas besar yang baru dibuat
-	 * tetap muncul di halaman penjadwalan. Front-end yang menyaring kelompok kosong.
-	 */
+
 	public List<Map<String, Object>> opsiKelompok(long dosenId) {
 		return jdbc.query("""
 				SELECT k.id, k.nomor, tb.id AS tugas_besar_id, tb.judul, mk.nama AS nama_mk,
@@ -145,11 +141,11 @@ public class DosenRepository {
 		});
 	}
 
-	/** Satu sel hasil fungsi SQL fn_matriks_ketersediaan. */
+	
 	private record SelMatriks(LocalDate tgl, LocalTime mulai, LocalTime selesai, String status) {
 	}
 
-	/** Jadwal presentasi yang sudah dibuat dan ikut memblokir matriks. */
+	// Jadwal presentasi yang sudah dibuat dan ikut memblokir matriks
 	private record Presentasi(long kelompokId, int nomor, String judul, LocalDate tanggal, LocalTime mulai,
 			LocalTime selesai, String ruangan, List<String> anggota) {
 	}
@@ -158,12 +154,7 @@ public class DosenRepository {
 		return t.toString().replace(':', '.');
 	}
 
-	/**
-	 * Jadwal presentasi pada rentang tanggal [dari, sampai] yang menyangkut kelompok ini:
-	 * presentasi kelompok ini sendiri, presentasi kelompok lain (tugas besar mana pun) yang salah satu
-	 * anggotanya juga anggota kelompok ini, dan presentasi lain milik dosen pengampu kelompok ini.
-	 * "anggota" = nama anggota kelompok ini yang ikut di presentasi tersebut (kosong = hanya dosennya yang sama).
-	 */
+	
 	private List<Presentasi> presentasiTerkait(long kelompokId, LocalDate dari, LocalDate sampai) {
 		return jdbc.query("""
 				SELECT v.kelompok_id, v.kelompok_nomor, v.judul, v.tanggal, v.jam_mulai, v.jam_selesai, v.ruangan,
@@ -194,12 +185,7 @@ public class DosenRepository {
 		}, kelompokId, dari, sampai, kelompokId, kelompokId, kelompokId, kelompokId);
 	}
 
-	/**
-	 * Matriks 5 hari x 10 slot dari fungsi SQL fn_matriks_ketersediaan, lalu ditimpa jadwal presentasi
-	 * yang sudah dibuat: "present" = presentasi kelompok ini, "present-other" = presentasi lain yang
-	 * melibatkan anggota kelompok ini atau dosen pengampunya. Detail presentasi dikirim di "info"
-	 * (ukurannya sama dengan "slot"; null bila sel itu bukan presentasi).
-	 */
+	
 	public Map<String, Object> matriks(long kelompokId, LocalDate senin) {
 		List<SelMatriks> baris = jdbc.query("SELECT tgl, mulai, selesai, status FROM fn_matriks_ketersediaan(?, ?)",
 				(rs, i) -> new SelMatriks(rs.getObject("tgl", LocalDate.class), rs.getObject("mulai", LocalTime.class),
@@ -225,7 +211,7 @@ public class DosenRepository {
 			for (LocalDate h : hari) {
 				String status = sel.get(h + "|" + j.getKey());
 				Map<String, Object> detail = null;
-				// presentasi kelompok ini diurutkan paling depan, jadi yang pertama cocok sudah tepat
+				// presentasi kelompok ini diurutkan paling depan, jadi yang pertama cocok udh tepat
 				for (Presentasi p : presentasi) {
 					if (p.tanggal().equals(h) && p.mulai().isBefore(j.getValue()) && p.selesai().isAfter(j.getKey())) {
 						status = p.kelompokId() == kelompokId ? "present" : "present-other";
@@ -253,15 +239,7 @@ public class DosenRepository {
 		return hasil;
 	}
 
-	/**
-	 * REQ-DSN-05: cari semua jadwal yang bertabrakan dengan rencana presentasi kelompok ini pada
-	 * [tanggal, mulai-selesai]. Yang diperiksa (sama dengan isi matriks ketersediaan):
-	 * ujian & kuliah setiap anggota, presentasi lain yang diikuti anggota, serta jadwal mengawas,
-	 * mengajar, dan presentasi lain milik dosen pengampu. Jadwal presentasi kelompok ini sendiri
-	 * tidak dihitung (karena akan diganti).
-	 * Hasil: daftar kalimat siap tampil, mis. "kuliah AIF7777 Rekayasa Perangkat Lunak Kelas B
-	 * 09.00-11.00 (Bibii Andiani, Roy Dilon)". Kosong = tidak ada bentrok.
-	 */
+	
 	public List<String> cekBentrok(long kelompokId, LocalDate tanggal, LocalTime mulai, LocalTime selesai) {
 		MapSqlParameterSource p = new MapSqlParameterSource()
 				.addValue("k", kelompokId)
@@ -341,7 +319,7 @@ public class DosenRepository {
 				rs.getString("apa") + " " + jamTitik(rs.getObject("jam_mulai", LocalTime.class)) + "-"
 						+ jamTitik(rs.getObject("jam_selesai", LocalTime.class)) });
 
-		// gabungkan anggota yang bentrok dengan jadwal yang sama: "kuliah X 09.00-11.00 (Ana, Budi)"
+		// gabung anggota yang bentrok dengan jadwal yang sama
 		Map<String, List<String>> mahasiswa = new LinkedHashMap<>();
 		List<String> dosen = new ArrayList<>();
 		for (Object[] b : baris) {
@@ -363,7 +341,7 @@ public class DosenRepository {
 		return hasil;
 	}
 
-	/** Buat jadwal presentasi; kalau kelompok sudah punya jadwal, jadwalnya diganti. */
+	// Buat jadwal presentasi, kalau kelompok sudah punya jadwal, jadwalnya diganti
 	public void buatJadwal(long dosenId, long kelompokId, LocalDate tanggal, LocalTime mulai, LocalTime selesai,
 			long ruanganId) {
 		jdbc.update("""

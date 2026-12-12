@@ -1,12 +1,3 @@
-// =====================================================================
-// HALAMAN: Edit Kelompok mahasiswa (tugas-besar-edit.html)
-// Pemilik: Jamie
-// URL: /tugas-besar/edit?task=<id tugas besar>&group=<id kelompok>
-// Backend: GET /api/mahasiswa/tugas-besar, GET /api/mahasiswa/tugas-besar/{id}/kelompok,
-//          PUT /api/mahasiswa/kelompok/{id}/anggota
-// Aturan: mahasiswa hanya boleh MENAMBAH anggota. Anggota yang sudah tersimpan (termasuk dirinya
-// sendiri) tidak punya tombol hapus dan juga ditolak backend; mengeluarkan anggota hanya oleh dosen.
-// =====================================================================
 import { initPage, applyLanguage, cloneTpl, fill, keepFocus, navigate, requireRole, setMessage, showError } from "../common.js";
 import { api } from "../api.js";
 
@@ -23,15 +14,15 @@ const quotaInfo = document.getElementById("quota-info");
 const saveButton = document.getElementById("save-edit");
 
 let group = null;
-let draft = []; // anggota sementara [{ id, label }] sebelum "Simpan perubahan"
-let candidates = []; // mahasiswa yang belum berkelompok (boleh ditambahkan)
-let saved = new Set(); // id anggota yang sudah tersimpan: tidak boleh dihapus mahasiswa (termasuk dirinya)
+let draft = []; // anggota sementara [{ id, label }] 
+let candidates = []; // mahasiswa yang belum berkelompok 
+let saved = new Set(); // id anggota yang sudah tersimpan
 
 function renderMembers() {
   const addable = candidates.filter((c) => !draft.some((d) => d.id === c.id));
   const full = draft.length >= group.kuota;
 
-  // pilihan mahasiswa (opsi pertama = placeholder di HTML)
+  // pilihan mahasiswa 
   [...addSelect.options].slice(1).forEach((option) => option.remove());
   for (const c of addable) addSelect.add(new Option(c.label, c.id));
   addSelect.value = "";
@@ -43,7 +34,7 @@ function renderMembers() {
       const row = fill(cloneTpl("tpl-member-row"), { name: m.label });
       const remove = row.querySelector("button");
       if (saved.has(m.id)) {
-        // anggota lama dikunci: hanya dosen yang bisa mengeluarkannya
+        // anggota lama dikunci
         remove.remove();
         row.classList.add("member-row--saved");
         return row;

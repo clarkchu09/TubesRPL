@@ -54,12 +54,12 @@ public class ImportRepository {
 		this.passwordAwal = passwordAwal;
 	}
 
-	// ---------- helper ----------
+	// helper
 	private static ResponseStatusException salah(int no, String pesan) {
 		return new ResponseStatusException(HttpStatus.BAD_REQUEST, "Baris data ke-" + no + ": " + pesan);
 	}
 
-	/** Nama kolom dibuat huruf kecil, spasi -> "_" ("Program Studi" -> "program_studi"). */
+	
 	private static Map<String, String> normal(Map<String, Object> b) {
 		Map<String, String> m = new HashMap<>();
 		b.forEach((k, v) -> m.put(k.trim().toLowerCase().replaceAll("\\s+", "_"), v == null ? "" : String.valueOf(v).trim()));
@@ -98,8 +98,7 @@ public class ImportRepository {
 		return h;
 	}
 
-	// ---------- import ----------
-	/** Hasil import mahasiswa/dosen: jumlah akun yang ditambah dan yang diperbarui. */
+	// import
 	public record Hasil(int baru, int diperbarui) {
 		public int total() {
 			return baru + diperbarui;
@@ -108,10 +107,8 @@ public class ImportRepository {
 
 	private static final int PASSWORD_MIN = 8;
 
-	/**
-	 * Hash password dari kolom opsional "password". Kosong = null (akun lama: password tidak diubah,
-	 * akun baru: password awal). Password yang sama dalam satu file cukup di-hash sekali.
-	 */
+	
+	 // Hash password 
 	private String hashPassword(Map<String, String> r, int no, Map<String, String> cache) {
 		String pw = r.getOrDefault("password", "");
 		if (pw.isEmpty()) {
@@ -123,7 +120,7 @@ public class ImportRepository {
 		return cache.computeIfAbsent(pw, encoder::encode);
 	}
 
-	/** pengguna_id hasil query pertama yang menemukan sesuatu, atau null. */
+	
 	private Long cariPengguna(String sql, String nilai) {
 		if (nilai.isEmpty()) {
 			return null;
@@ -132,13 +129,7 @@ public class ImportRepository {
 		return ada.isEmpty() ? null : ada.get(0);
 	}
 
-	/**
-	 * Kolom: nama, email, npm, [angkatan], [program_studi], [password].
-	 * Mahasiswa yang sudah terdaftar (dicari lewat NPM, lalu lewat email) DIPERBARUI, bukan ditolak:
-	 * nama, email, NPM, dan password (jika kolom password diisi) diganti; angkatan & program studi
-	 * diganti jika diisi. Yang belum terdaftar ditambahkan dengan password dari kolom password,
-	 * atau password awal (app.password-awal) jika kosong.
-	 */
+	
 	@Transactional
 	public Hasil mahasiswa(List<Map<String, Object>> baris) {
 		String hashAwal = encoder.encode(passwordAwal);
@@ -191,12 +182,7 @@ public class ImportRepository {
 		return new Hasil(baru, diperbarui);
 	}
 
-	/**
-	 * Kolom: nama, email, [nidn], [tahun_kurikulum], [program_studi], [password].
-	 * Dosen yang sudah terdaftar (dicari lewat NIDN jika diisi, lalu lewat email) DIPERBARUI:
-	 * nama, email, dan password (jika diisi) diganti; NIDN, tahun kurikulum & program studi diganti
-	 * jika diisi. Yang belum terdaftar ditambahkan.
-	 */
+	
 	@Transactional
 	public Hasil dosen(List<Map<String, Object>> baris) {
 		String hashAwal = encoder.encode(passwordAwal);
@@ -249,13 +235,7 @@ public class ImportRepository {
 		return new Hasil(baru, diperbarui);
 	}
 
-	/**
-	 * Kolom wajib: kode_mk, kelas, hari, jam_mulai, jam_selesai.
-	 * Kolom opsional: ruangan.
-	 * Kolom untuk membuat mata kuliah/kelas yang belum ada (periode aktif): nama_mk, semester, dosen, [sks].
-	 * "dosen" diisi email (atau nama lengkap) dosen yang sudah diimpor.
-	 * Jadwal lama kelas yang ada di file diganti.
-	 */
+	
 	@Transactional
 	public int jadwal(List<Map<String, Object>> baris) {
 		Set<Long> sudahDihapus = new HashSet<>();
@@ -294,7 +274,7 @@ public class ImportRepository {
 		}
 	}
 
-	/** id kelas (kode mata kuliah + nama kelas) di periode aktif, atau null bila belum ada. */
+	//id kelas
 	private Long cariKelas(String kode, String namaKelas) {
 		List<Long> kelas = jdbc.query("""
 				SELECT kk.id FROM kelas_kuliah kk JOIN mata_kuliah mk ON mk.id = kk.mata_kuliah_id
@@ -304,7 +284,7 @@ public class ImportRepository {
 		return kelas.isEmpty() ? null : kelas.get(0);
 	}
 
-	/** id dosen dari email atau nama lengkapnya (dosen harus sudah diimpor). */
+	//id dosen 
 	private long cariDosen(String dosen, int no) {
 		List<Long> dosenIds = jdbc.query(
 				"SELECT id FROM v_dosen WHERE lower(email) = lower(?) OR lower(nama) = lower(?)",
@@ -318,7 +298,7 @@ public class ImportRepository {
 		return dosenIds.get(0);
 	}
 
-	/** Cari kelas di periode aktif; kalau belum ada, buat (beserta mata kuliahnya bila perlu). */
+	
 	private long kelasId(Map<String, String> r, int no, String kode, String namaKelas) {
 		Long ada = cariKelas(kode, namaKelas);
 		if (ada != null) {
@@ -368,11 +348,7 @@ public class ImportRepository {
 		return jdbc.queryForObject("INSERT INTO ruangan (nama) VALUES (?) RETURNING id", Long.class, nama);
 	}
 
-	/**
-	 * Tanggal ujian. Diterima: 2026-12-15, 15/12/2026, 15-12-2026, 15.12.2026, 15/12/26,
-	 * "15 Des 2026", "Selasa, 15 Desember 2026". Format angka dibaca hari/bulan/tahun.
-	 * (Sel tanggal di Excel sudah dikirim sebagai yyyy-mm-dd oleh js/upload.js.)
-	 */
+	
 	private static LocalDate tanggal(String teks, int no) {
 		String t = teks.trim().toLowerCase();
 		try {
@@ -396,14 +372,7 @@ public class ImportRepository {
 		throw salah(no, "kolom 'tanggal' tidak dikenali (contoh 2026-12-15 atau 15/12/2026)");
 	}
 
-	/**
-	 * Kolom wajib: kode_mk, kelas, jenis (UTS/UAS), tanggal, jam_mulai, jam_selesai.
-	 * Kolom opsional: ruangan, pengawas (email atau nama lengkap dosen; lebih dari satu dipisah ";").
-	 * Kelas harus sudah ada di periode aktif (import jadwal mata kuliah dulu).
-	 * Jadwal ujian lama dengan kelas + jenis yang sama dengan isi file diganti (pengawasnya ikut terhapus).
-	 * Mahasiswa tidak memilih jadwal ujian: ujian melekat pada kelas, jadi otomatis berlaku untuk semua
-	 * mahasiswa yang mengambil kelas itu (dipakai matriks ketersediaan & cek bentrok penjadwalan).
-	 */
+	
 	@Transactional
 	public int ujian(List<Map<String, Object>> baris) {
 		Set<String> sudahDihapus = new HashSet<>();
@@ -451,7 +420,7 @@ public class ImportRepository {
 		return no;
 	}
 
-	/** Dipanggil di luar transaksi import, supaya catatan "gagal" tetap tersimpan. */
+	
 	public void catat(String jenis, String namaFile, int jumlah, String status, String pesan, long penggunaId) {
 		jdbc.update("""
 				INSERT INTO riwayat_import (jenis, nama_file, jumlah_baris, status, pesan, diimpor_oleh)

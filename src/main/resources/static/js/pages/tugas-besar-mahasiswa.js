@@ -1,11 +1,3 @@
-// =====================================================================
-// HALAMAN: Isi Tugas Besar / pilih kelompok (tugas-besar-mahasiswa.html)
-// Pemilik: Jamie
-// URL: /tugas-besar/mahasiswa
-// Backend: GET /api/mahasiswa/tugas-besar
-//          GET /api/mahasiswa/tugas-besar/{id}/kelompok
-//          POST /api/mahasiswa/kelompok/{id}/join
-// =====================================================================
 import { initPage, applyLanguage, cloneTpl, fill, pad2, navigate, requireRole, setMessage, emptyNote } from "../common.js";
 import { api } from "../api.js";
 
@@ -15,7 +7,7 @@ const taskSelect = document.getElementById("task-select");
 const grid = document.getElementById("group-grid");
 const message = document.getElementById("page-message");
 
-let detail = null; // { kelompok: [...], kelompokSaya, tersedia }
+let detail = null; 
 
 function renderGroups() {
   const mine = detail.kelompokSaya ?? null;
@@ -41,7 +33,7 @@ function renderGroups() {
   applyLanguage();
 }
 
-// keepMessage = true: jangan hapus pesan error yang baru saja ditampilkan (mis. kuota penuh)
+// keepMessage = true: jangan hapus pesan error yang baru saja ditampilkan
 async function loadGroups(keepMessage = false) {
   if (!keepMessage) setMessage(message, "");
   try {
@@ -93,7 +85,7 @@ grid.addEventListener("click", async (event) => {
     failed = true;
     setMessage(message, err.message); // mis. kuota penuh
   }
-  await loadGroups(failed); // selalu ambil ulang supaya tampilan sama dengan database
+  await loadGroups(failed); // ambil ulang supaya tampilan sama dengan database
 });
 
 await loadTasks();

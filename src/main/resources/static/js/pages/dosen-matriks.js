@@ -1,5 +1,3 @@
-// Backend: GET /api/dosen/kelompok-opsi, GET /api/dosen/matriks?kelompokId=..&senin=..
-//          (slot: status tiap sel; info: detail jadwal presentasi bila sel itu "present"/"present-other")
 import { initPage, applyLanguage, cloneTpl, fill, pad2, isEn, requireRole, setMessage, emptyNote, isoLokal, seninMinggu, tambahHari, namaHari, tanggalPendek } from "../common.js";
 import { api } from "../api.js";
 
@@ -15,7 +13,7 @@ const labels = {
   "present-other": "Presentasi Lain Bentrok",
 };
 
-// Detail presentasi pada sel (data.info dari backend): baris kecil di sel + tooltip saat kursor diarahkan
+// Detail presentasi pada sel 
 function addPresentationInfo(cell, info) {
   const kelompok = `${isEn() ? "Group" : "Kelompok"} ${pad2(info.kelompok)}`;
   const small = document.createElement("small");

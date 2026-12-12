@@ -1,8 +1,3 @@
-// =====================================================================
-// DATA DUMMY: Matriks Ketersediaan Waktu (dosen)
-// Pemilik: Clark. Nanti diganti fetch("/api/matriks") ke backend.
-// =====================================================================
-
 export const matrixDays = ["Senin", "Selasa", "Rabu", "Kamis (Fokus)", "Jumat"];
 
 export const matrixTimes = [

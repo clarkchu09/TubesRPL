@@ -1,10 +1,3 @@
-// =====================================================================
-// HALAMAN: Dashboard Mahasiswa (dashboard-mahasiswa.html)
-// Pemilik: Jamie
-// URL: /dashboard/mahasiswa
-// Data dari backend: GET /api/mahasiswa/dashboard
-// Markup kartu jadwal ada di <template> pada HTML; file ini hanya mengisi datanya.
-// =====================================================================
 import { initPage, applyLanguage, cloneTpl, fill, pad2, requireRole, initials, formatTanggal, formatWaktu, showError } from "../common.js";
 import { api } from "../api.js";
 
@@ -44,7 +37,7 @@ function render() {
 try {
   data = await api.get("/api/mahasiswa/dashboard");
   render();
-  // tanggal & durasi dibuat oleh JS, jadi perlu dibuat ulang saat bahasa diganti
+  // tanggal & durasi 
   document.addEventListener("apjtpb:languagechange", render);
 } catch (err) {
   showError(list, err);
