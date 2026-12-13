@@ -28,10 +28,6 @@ public class PageController {
 		return "forward:/tugas-besar-mahasiswa.html";
 	}
 
-	@GetMapping("/tugas-besar/edit")
-	public String tugasBesarEdit() {
-		return "forward:/tugas-besar-edit.html";
-	}
 
 	//dosen
 	@GetMapping("/dashboard/dosen")

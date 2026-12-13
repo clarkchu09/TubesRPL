@@ -159,6 +159,7 @@ const englishTranslations = {
   "Data tidak ditemukan.": "Data not found.",
   "Terjadi kesalahan di server.": "A server error occurred.",
   "Permintaan gagal.": "The request failed.",
+  "Tergabung": "Joined",
 };
 
 
