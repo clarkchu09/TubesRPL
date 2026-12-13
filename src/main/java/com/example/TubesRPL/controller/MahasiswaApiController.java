@@ -28,9 +28,6 @@ public class MahasiswaApiController {
 	public record SimpanKelas(int semester, List<Long> kelasIds) {
 	}
 
-	public record UbahAnggota(List<Long> mahasiswaIds) {
-	}
-
 	private final JadwalRepository repo;
 	private final MahasiswaRepository mhs;
 	private final KelompokRepository kel;
@@ -93,17 +90,6 @@ public class MahasiswaApiController {
 	@PostMapping("/kelompok/{id}/join")
 	public ResponseEntity<Void> join(@PathVariable long id, HttpServletRequest request) {
 		kel.gabung(id, profil(request));
-		return ResponseEntity.noContent().build();
-	}
-
-	@PutMapping("/kelompok/{id}/anggota")
-	public ResponseEntity<Void> ubahAnggota(@PathVariable long id, @RequestBody UbahAnggota body,
-			HttpServletRequest request) {
-		if (!kel.adaAnggota(id, profil(request))) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Hanya anggota kelompok yang boleh mengubahnya");
-		}
-		// mahasiswa cuma boleh menambah anggota, tidak bs hapus
-		kel.tambahAnggota(id, body.mahasiswaIds() == null ? List.of() : body.mahasiswaIds());
 		return ResponseEntity.noContent().build();
 	}
 }

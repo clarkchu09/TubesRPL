@@ -129,20 +129,6 @@ public class KelompokRepository {
 
 	
 	@Transactional
-	public void tambahAnggota(long kelompokId, List<Long> daftarBaru) {
-		LinkedHashSet<Long> baru = new LinkedHashSet<>(daftarBaru);
-		List<Long> lama = jdbc.query("SELECT mahasiswa_id FROM anggota_kelompok WHERE kelompok_id = ?",
-				(rs, i) -> rs.getLong(1), kelompokId);
-		if (!baru.containsAll(lama)) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-					"Mahasiswa tidak boleh menghapus anggota kelompok, termasuk dirinya sendiri. Hubungi dosen untuk mengeluarkan anggota.");
-		}
-		for (Long id : baru) {
-			if (!lama.contains(id)) {
-				gabung(kelompokId, id);
-			}
-		}
-	}
 
 	public void tambahSlot(long tugasId) {
 		jdbc.update("""
