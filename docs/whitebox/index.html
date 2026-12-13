@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test results - com.example.TubesRPL.DosenApiControllerTest</title>
+<style>
+body{margin:0;padding:0;font-family:sans-serif;font-size:12pt}
+body,a,a:visited{color:#303030}
+#content{padding:30px 50px}
+#content h1{font-size:160%;margin-bottom:10px}
+#footer{margin-top:100px;font-size:80%;color:#a0a0a0}
+h2{font-size:120%}
+h1,h2,h3{white-space:nowrap}
+.breadcrumbs,.breadcrumbs a{color:#606060}
+.tab-container .tab-container{margin-left:8px}
+ul.tabLinks{padding:0;margin-bottom:0;overflow:auto;min-width:800px;border-bottom:solid 1px #aaa}
+ul.tabLinks li{float:left;list-style:none;padding:5px 10px;border-radius:7px 7px 0 0;border:solid 1px transparent;border-bottom:none;margin-right:6px;background:#f0f0f0;cursor:pointer}
+ul.tabLinks li.deselected>a{color:#6d6d6d}
+ul.tabLinks li:hover{background:#fafafa}
+ul.tabLinks li.selected{background:#c5f0f5;border-color:#aaa}
+ul.tabLinks a{font-size:120%;display:block;outline:none;text-decoration:none}
+div.selected{display:block}div.deselected{display:none}
+div.tab table{min-width:350px;border-collapse:collapse;border-bottom:solid 1px #d0d0d0}
+div.tab th{text-align:left;white-space:nowrap;border-bottom:solid 1px #d0d0d0;padding-top:.5em;padding-left:1em}
+div.tab td{white-space:nowrap;padding:5px 0 5px 1em}
+div.tab th:first-child,div.tab td:first-child{padding-left:0}
+.summary{margin-top:30px;margin-bottom:40px}
+.summary table{border-collapse:collapse;border:0}
+.summary td{vertical-align:top;border:0}
+.infoBox{width:110px;padding:15px 0;text-align:center}
+.infoBox p{margin:0}
+.counter,.percent{font-size:120%;font-weight:bold;margin-bottom:8px}
+.duration{width:125px}
+.successRate,.summaryGroup{border:solid 2px #d0d0d0;border-radius:10px}
+.successRate{width:140px;margin-left:35px}
+.successRate .percent{font-size:180%}
+.success,.success a{color:#008000}
+div.success,.successRate.success{background:#bbd9bb;border-color:#008000}
+.failures{color:#b60808}
+div.failures,.successRate.failures{background:#ecdada;border-color:#b60808}
+.skipped{color:#c09853}
+.successGroup::before{content:"\23FA";margin-right:8px;color:#008000;display:inline-block}
+.failureGroup::before{content:"\2297";margin-right:8px;color:#b60808;display:inline-block}
+.path{color:#606060}
+span.code{display:block;margin:0 0 1em}
+span.code pre{font-size:11pt;padding:10px;margin:0;background:#f7f7f7;border:solid 1px #d0d0d0;min-width:700px;overflow:auto}
+svg text{font:12px sans-serif;fill:#303030}svg .lb{fill:#606060;font-size:11px}
+svg rect{fill:#fff;stroke:#303030}svg .t rect{stroke:#b60808}svg .s rect{stroke:#008000}
+svg line{stroke:#606060}
+</style>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs"><a href="#">all</a> &gt; <span>com.example.TubesRPL.DosenApiControllerTest</span></div>
+<div class="tab-container">
+<ul class="tabLinks"><li><a id="grup" class="successGroup" href="#">Gradle Test Run :test</a></li></ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>DosenApiControllerTest: buatJadwal()</h1>
+<div class="tab-container" id="tabs">
+<ul class="tabLinks"></ul>
+
+<div class="tab" data-title="summary" id="sum"></div>
+
+<div class="tab" data-title="Tests">
+<table class="test-results"><thead><tr><th>Test</th><th>Path</th><th>Expected</th><th>Duration</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+
+<div class="tab" data-title="White box">
+<h3>Kode yang diuji (nomor = node flow graph)</h3>
+<span class="code"><pre>long id = dosenId(request);                              // 1, 2, 3
+if (kelompokId == null || tanggal == null                // 4, 5
+    || jamMulai == null || jamSelesai == null            // 6, 7
+    || ruanganId == null) throw 400;                     // 8
+if (!jamSelesai.isAfter(jamMulai)) throw 400;            // 9
+wajibKelompokMilik(id, kelompokId);                      // 10
+List&lt;String&gt; bentrok = dosen.cekBentrok(...);
+if (!bentrok.isEmpty()) throw 409;                       // 11
+dosen.buatJadwal(...); return 204;                       // S</pre></span>
+<h3>Flow graph</h3>
+<div id="graf" style="overflow:auto"></div>
+<h3>Kompleksitas siklomatik</h3>
+<p>V(G) = P + 1 = 11 + 1 = <b>12</b><br>V(G) = E − N + 2 = 30 − 20 + 2 = <b>12</b></p>
+</div>
+
+</div>
+</div>
+</div>
+<div id="footer"><p id="foot"></p></div>
+</div>
+<script>
+/* Bagian DATA diganti otomatis oleh task laporanWhitebox setiap selesai gradlew test. Jangan diedit manual. */
+var DATA=/*DATA*/{"tests":[{"name":"testProfilDosenKosong","time":1.731,"status":"passed","msg":""},{"name":"testTanggalKosong","time":0.003,"status":"passed","msg":""},{"name":"testBelumLogin","time":0.004,"status":"passed","msg":""},{"name":"testSelisihSatuMenit","time":0.047,"status":"passed","msg":""},{"name":"testJamSelesaiSamaDenganMulai","time":0.003,"status":"passed","msg":""},{"name":"testRuanganIdKosong","time":0.001,"status":"passed","msg":""},{"name":"testJamSelesaiKosong","time":0.002,"status":"passed","msg":""},{"name":"testJamSelesaiSebelumMulai","time":0.004,"status":"passed","msg":""},{"name":"testJadwalBentrok","time":0.016,"status":"passed","msg":""},{"name":"testKelompokBukanMilikDosen","time":0.004,"status":"passed","msg":""},{"name":"testErrorDatabaseDiteruskan","time":0.011,"status":"passed","msg":""},{"name":"testKelompokIdKosong","time":0.002,"status":"passed","msg":""},{"name":"testBukanDosen","time":0.003,"status":"passed","msg":""},{"name":"testBuatJadwalBerhasil","time":0.005,"status":"passed","msg":""},{"name":"testJamMulaiKosong","time":0.003,"status":"passed","msg":""}],"duration":1.877,"stamp":"2026-12-11T01:16:10.189Z"}/*END*/;
+
+var N=[
+["user == null","A: 401 Belum login"],
+["peran bukan dosen","B: 403 Tidak berhak mengakses"],
+["profilId == null","C: 404 Profil dosen tidak ditemukan"],
+["kelompokId == null","D: 400 Data jadwal belum lengkap"],
+["tanggal == null","D: 400 Data jadwal belum lengkap"],
+["jamMulai == null","D: 400 Data jadwal belum lengkap"],
+["jamSelesai == null","D: 400 Data jadwal belum lengkap"],
+["ruanganId == null","D: 400 Data jadwal belum lengkap"],
+["jamSelesai tidak setelah jamMulai","E: 400 Waktu selesai harus setelah mulai"],
+["kelompok bukan milik dosen","F: 403 Kelompok bukan milik Anda"],
+["cekBentrok tidak kosong","G: 409 Jadwal bentrok"]];
+var MAP={
+testBelumLogin:["P1","401 Belum login"],
+testBukanDosen:["P2","403 Tidak berhak mengakses"],
+testProfilDosenKosong:["P3","404 Profil dosen tidak ditemukan"],
+testKelompokIdKosong:["P4","400 Data jadwal belum lengkap"],
+testTanggalKosong:["P5","400 Data jadwal belum lengkap"],
+testJamMulaiKosong:["P6","400 Data jadwal belum lengkap"],
+testJamSelesaiKosong:["P7","400 Data jadwal belum lengkap"],
+testRuanganIdKosong:["P8","400 Data jadwal belum lengkap"],
+testJamSelesaiSebelumMulai:["P9","400 Waktu selesai harus setelah mulai"],
+testKelompokBukanMilikDosen:["P10","403 Kelompok bukan milik Anda"],
+testJadwalBentrok:["P11","409 Jadwal bentrok"],
+testBuatJadwalBerhasil:["P12","204, buatJadwal dipanggil"],
+testJamSelesaiSamaDenganMulai:["boundary P9","400 Waktu selesai harus setelah mulai"],
+testSelisihSatuMenit:["boundary P12","204"],
+testErrorDatabaseDiteruskan:["node S","exception diteruskan"]};
+
+var ts=DATA.tests.slice(), ord=Object.keys(MAP);
+ts.sort(function(a,b){var x=ord.indexOf(a.name),y=ord.indexOf(b.name);return (x<0?999:x)-(y<0?999:y)});
+var total=ts.length,fail=ts.filter(function(t){return t.status=="failed"}).length,skip=ts.filter(function(t){return t.status=="skipped"}).length;
+var rate=total?Math.floor((total-fail)/total*100):0, ok=fail==0;
+var cls={passed:"success",failed:"failures",skipped:"skipped"};
+
+document.getElementById("grup").className=ok?"successGroup":"failureGroup";
+document.getElementById("sum").innerHTML=
+'<div class="summary"><table><tr><td><div class="summaryGroup"><table><tr>'+
+'<td><div class="infoBox"><div class="counter">'+total+'</div><p>tests</p></div></td>'+
+'<td><div class="infoBox"><div class="counter">'+fail+'</div><p>failures</p></div></td>'+
+'<td><div class="infoBox"><div class="counter">'+skip+'</div><p>skipped</p></div></td>'+
+'<td><div class="infoBox duration"><div class="counter">'+DATA.duration+'s</div><p>duration</p></div></td></tr></table></div></td>'+
+'<td><div class="infoBox successRate '+(ok?"success":"failures")+'"><div class="percent">'+rate+'%</div><p>successful</p></div></td></tr></table></div>'+
+'<table class="test-results"><thead><tr><th>Class</th><th>Method diuji</th><th>Tests</th><th>Failures</th><th>Skipped</th><th>Duration</th><th>Success rate</th></tr></thead><tbody><tr>'+
+'<td class="'+(ok?"success":"failures")+'">DosenApiControllerTest</td><td class="path">DosenApiController.buatJadwal (POST /api/dosen/jadwal)</td>'+
+'<td>'+total+'</td><td>'+fail+'</td><td>'+skip+'</td><td>'+DATA.duration+'s</td><td class="'+(ok?"success":"failures")+'">'+rate+'%</td></tr></tbody></table>'+
+'<p style="margin-top:20px">Jalankan: <code>gradlew test --tests "*DosenApiControllerTest"</code></p>';
+
+var h="";
+ts.forEach(function(t){
+  var m=MAP[t.name]||["-","-"], c=cls[t.status]||"";
+  h+='<tr><td class="'+c+'">'+t.name+'</td><td class="path">'+m[0]+'</td><td>'+m[1]+'</td><td>'+t.time+'s</td><td class="'+c+'" title="'+(t.msg||"").replace(/"/g,"&quot;")+'">'+t.status+'</td></tr>';
+});
+document.getElementById("rows").innerHTML=h;
+
+var d=new Date(DATA.stamp), tgl=isNaN(d)?DATA.stamp:d.toLocaleString("id-ID");
+document.getElementById("foot").textContent="Diisi otomatis dari TEST-com.example.TubesRPL.DosenApiControllerTest.xml (run: "+tgl+"). Tampilan meniru laporan Gradle.";
+
+var s='<svg width="620" height="'+(N.length*56+60)+'"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8" fill="none" stroke="#606060"/></marker></defs>';
+N.forEach(function(n,i){var y=10+i*56;
+  s+='<g><rect x="10" y="'+y+'" width="250" height="34" rx="4"/><text x="20" y="'+(y+21)+'">'+(i+1)+". "+n[0]+'</text></g>'+
+  '<line x1="260" y1="'+(y+17)+'" x2="330" y2="'+(y+17)+'" marker-end="url(#a)"/><text class="lb" x="288" y="'+(y+12)+'">T</text>'+
+  '<g class="t"><rect x="334" y="'+y+'" width="270" height="34" rx="4"/><text x="344" y="'+(y+21)+'">'+n[1]+'</text></g>'+
+  '<line x1="135" y1="'+(y+34)+'" x2="135" y2="'+(y+56)+'" marker-end="url(#a)"/><text class="lb" x="142" y="'+(y+49)+'">F</text>';});
+var ys=10+N.length*56;
+s+='<g class="s"><rect x="10" y="'+ys+'" width="250" height="34" rx="4"/><text x="20" y="'+(ys+21)+'">S. buatJadwal() lalu 204</text></g></svg>';
+document.getElementById("graf").innerHTML=s;
+
+var box=document.getElementById("tabs"),ul=box.querySelector("ul.tabLinks"),tabs=[].slice.call(box.children).filter(function(e){return e.classList.contains("tab")}),lis=[];
+function pilih(k){tabs.forEach(function(t,i){t.className="tab "+(i==k?"selected":"deselected");lis[i].className=i==k?"selected":"deselected"})}
+tabs.forEach(function(t,i){var li=document.createElement("li");li.innerHTML='<a href="#">'+t.getAttribute("data-title")+'</a>';li.onclick=function(e){e.preventDefault();pilih(i)};ul.appendChild(li);lis.push(li)});
+pilih(0);
+</script>
+</body>
+</html>
