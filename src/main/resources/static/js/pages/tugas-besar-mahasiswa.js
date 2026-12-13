@@ -1,4 +1,4 @@
-import { initPage, applyLanguage, cloneTpl, fill, pad2, navigate, requireRole, setMessage, emptyNote } from "../common.js";
+import { initPage, applyLanguage, cloneTpl, fill, pad2, requireRole, setMessage, emptyNote } from "../common.js";
 import { api } from "../api.js";
 
 await requireRole("mahasiswa");
@@ -16,16 +16,15 @@ function renderGroups() {
   for (const k of detail.kelompok) {
     const isJoined = mine === k.id;
     const isFull = k.anggota.length >= k.kuota;
-    const isDisabled = mine !== null ? !isJoined : isFull;
+    const isDisabled = mine !== null || isFull;  
 
     const card = fill(cloneTpl("tpl-group-card"), { title: `Kelompok ${pad2(k.nomor)}` });
     card.classList.toggle("group-card--disabled", isDisabled);
 
     const button = card.querySelector("button");
-    button.classList.toggle("group-button--edit", isJoined);
     button.disabled = isDisabled;
     button.dataset.id = k.id;
-    button.textContent = isJoined ? "EDIT" : isFull ? "PENUH" : "JOIN";
+    button.textContent = isJoined ? "Tergabung" : isFull ? "PENUH" : "JOIN";
 
     button.before(...k.anggota.map((a) => fill(cloneTpl("tpl-group-member"), { name: a.label })));
     grid.append(card);
@@ -71,10 +70,6 @@ grid.addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-id]");
   if (!button) return;
   const id = Number(button.dataset.id);
-  if (detail.kelompokSaya === id) {
-    navigate(`/tugas-besar/edit?task=${taskSelect.value}&group=${id}`);
-    return;
-  }
   if (detail.kelompokSaya !== null) return;
   button.disabled = true;
   setMessage(message, "");
